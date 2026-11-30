@@ -24,6 +24,7 @@ use MarcelaBeh\EmissorNfseNacional\Application\Exception\ValidationException;
 use MarcelaBeh\EmissorNfseNacional\Application\Validator\DpsValidator;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\RegimeTributario;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Repository\InMemoryCstClassTribRepository;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class DpsValidatorTest extends TestCase
@@ -1375,7 +1376,7 @@ final class DpsValidatorTest extends TestCase
         $request = $this->createValidDpsRequest(
             servico: new ServicoRequest(
                 discriminacao: 'test',
-                codigoTributacao: '010101',
+                codigoTributacao: '120101',
                 codigoMunicipioPrestacao: '3550308',
                 valorServicos: 1000.0,
                 descontoIncondicionado: 0,
@@ -2260,12 +2261,129 @@ final class DpsValidatorTest extends TestCase
             'modoPrestacao' => 5,
             'numeroFatura' => '2026000123',
             'valorFatura' => 1500.50,
+            'movimentacaoTemporaria' => '2',
             'numeroDeclaracaoUnicaImportacao' => '261234567890123',
-            'numeroDeclaracaoUnicaExportacao' => '26BR0001234567',
             'numeroContratoCambio' => '9988776655',
         ]);
 
         $this->validator->validate($request);
+        $this->expectNotToPerformAssertions();
+    }
+
+    public function test_com_exterior_movimentacao_vinculada_a_importacao_exige_nduimp(): void
+    {
+        $request = $this->requestComExterior(['movimentacaoTemporaria' => '2']);
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('E0352');
+        $this->validator->validate($request);
+    }
+
+    public function test_com_exterior_movimentacao_vinculada_a_exportacao_exige_ndue(): void
+    {
+        $request = $this->requestComExterior(['movimentacaoTemporaria' => '3']);
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('E0356');
+        $this->validator->validate($request);
+    }
+
+    public function test_com_exterior_movimentacao_vinculada_a_exportacao_com_ndue_passa(): void
+    {
+        $request = $this->requestComExterior([
+            'movimentacaoTemporaria' => '3',
+            'numeroDeclaracaoUnicaExportacao' => '26BR0001234567',
+        ]);
+
+        $this->validator->validate($request);
+        $this->expectNotToPerformAssertions();
+    }
+
+    /** @param array<string, string> $campos */
+    #[DataProvider('declaracoesComMovimentacaoNao')]
+    public function test_com_exterior_sem_movimentacao_nao_admite_declaracoes(array $campos): void
+    {
+        $request = $this->requestComExterior(['movimentacaoTemporaria' => '1', ...$campos]);
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('E0354');
+        $this->validator->validate($request);
+    }
+
+    /** @return array<string, array{array<string, string>}> */
+    public static function declaracoesComMovimentacaoNao(): array
+    {
+        return [
+            'nDUIMP' => [['numeroDeclaracaoUnicaImportacao' => '261234567890123']],
+            'nDUE' => [['numeroDeclaracaoUnicaExportacao' => '26BR0001234567']],
+        ];
+    }
+
+    // ===== NT 009 v1.01, item 2.14: atvEvento obrigatório no item 12 e no subitem 17.10 (E0390 e E0392) =====
+
+    private function requestAtvEvento(string $cTribNac, bool $comGrupo): DpsRequest
+    {
+        return $this->createValidDpsRequest(
+            servico: new ServicoRequest(
+                discriminacao: 'test',
+                codigoTributacao: $cTribNac,
+                codigoMunicipioPrestacao: '3550308',
+                valorServicos: 1000.0,
+                descontoIncondicionado: 0,
+                descontoCondicionado: 0,
+                aliquotaIss: 5.0,
+                codigoNbs: '123456789',
+                atvEvento: $comGrupo ? new AtvEventoRequest(
+                    descricao: 'Feira Tecnológica',
+                    dataInicio: '2026-06-01',
+                    dataFim: '2026-06-10',
+                    identificacaoEvento: 'EVT-2026-001',
+                ) : null,
+                totTribTipo: 'indTotTrib',
+                indTotTrib: '0',
+                tribISSQN: '1',
+                tpRetISSQN: '1',
+            ),
+        );
+    }
+
+    #[DataProvider('codigosQueExigemAtvEvento')]
+    public function test_atv_evento_e_obrigatorio_no_item_12_e_no_subitem_17_10(string $cTribNac): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('E0390');
+        $this->validator->validate($this->requestAtvEvento($cTribNac, comGrupo: false));
+    }
+
+    #[DataProvider('codigosQueExigemAtvEvento')]
+    public function test_atv_evento_informado_no_item_12_e_no_subitem_17_10_passa(string $cTribNac): void
+    {
+        $this->validator->validate($this->requestAtvEvento($cTribNac, comGrupo: true));
+        $this->expectNotToPerformAssertions();
+    }
+
+    /** @return array<string, array{string}> */
+    public static function codigosQueExigemAtvEvento(): array
+    {
+        return ['12.01' => ['120101'], '12.13' => ['121301'], '17.10' => ['171001']];
+    }
+
+    public function test_atv_evento_nao_e_permitido_fora_do_item_12_e_do_subitem_17_10(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('E0392');
+        $this->validator->validate($this->requestAtvEvento('010101', comGrupo: true));
+    }
+
+    public function test_atv_evento_e_permitido_no_codigo_99_01_01(): void
+    {
+        $this->validator->validate($this->requestAtvEvento('990101', comGrupo: true));
+        $this->expectNotToPerformAssertions();
+    }
+
+    public function test_atv_evento_ausente_fora_do_item_12_passa(): void
+    {
+        $this->validator->validate($this->requestAtvEvento('010101', comGrupo: false));
         $this->expectNotToPerformAssertions();
     }
 

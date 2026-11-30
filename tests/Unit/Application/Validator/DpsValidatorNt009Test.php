@@ -82,7 +82,7 @@ final class DpsValidatorNt009Test extends TestCase
         return ['credito' => ['1'], 'debito' => ['2'], 'lixo' => ['x']];
     }
 
-    // ===== grupo de tributação IBS/CBS (CST 400/410/820) =====
+    // ===== grupo de tributação IBS/CBS (CST com ind_gIBSCBS = 0) =====
 
     #[DataProvider('cstSemGrupo')]
     public function test_cst_sem_grupo_aceita_ibscbs_sem_cindop(string $cst): void
@@ -108,10 +108,22 @@ final class DpsValidatorNt009Test extends TestCase
         );
     }
 
-    /** @return array<string, array{string}> */
+    /**
+     * CSTs com ind_gIBSCBS = 0 na Tabela CST do IT 2025.002 v1.71.
+     *
+     * @return array<string, array{string}>
+     */
     public static function cstSemGrupo(): array
     {
-        return ['isencao' => ['400'], 'imunidade' => ['410'], 'documento especifico' => ['820']];
+        return [
+            'isencao' => ['400'],
+            'imunidade' => ['410'],
+            'monofasica' => ['620'],
+            'transferencia de credito' => ['800'],
+            'ajuste de IBS na ZFM' => ['810'],
+            'ajustes' => ['811'],
+            'documento especifico' => ['820'],
+        ];
     }
 
     public function test_cst_com_grupo_exige_cindop(): void
@@ -536,6 +548,74 @@ final class DpsValidatorNt009Test extends TestCase
         );
     }
 
+    // ===== NT 009 v1.01, release 2: presença do grupo imovel (E0928 e E0932) e águas marítimas (E0915) =====
+
+    #[DataProvider('cindopDeImovel')]
+    public function test_cindop_de_imovel_exige_o_grupo_imovel(string $cIndOp): void
+    {
+        $this->assertRejeita($this->dps(ibscbs: $this->ibscbs(cIndOp: $cIndOp)), 'E0932');
+    }
+
+    /** @return array<string, array{string}> */
+    public static function cindopDeImovel(): array
+    {
+        $codigos = ['020101', '020201', '020202', '020301', '020401'];
+
+        return array_combine($codigos, array_map(static fn (string $c): array => [$c], $codigos));
+    }
+
+    public function test_cindop_de_imovel_em_subitem_de_obra_nao_exige_o_grupo_imovel(): void
+    {
+        $this->assertAceita($this->dps(
+            servico: $this->servico(cTribNac: '070201'),
+            ibscbs: $this->ibscbs(cIndOp: '020202'),
+        ));
+    }
+
+    public function test_grupo_imovel_com_cindop_que_nao_e_de_imovel_e_rejeitado(): void
+    {
+        $imovel = new IbsCbsImovelRequest(cMun: '3550308', unidades: [new IbsCbsUnidadeImobiliariaRequest(cCIB: 'AB12CD34')]);
+
+        $this->assertRejeita($this->dps(ibscbs: $this->ibscbs(imovel: $imovel, cIndOp: '100301')), 'E0928');
+    }
+
+    public function test_grupo_imovel_em_subitem_de_obra_nao_depende_do_cindop(): void
+    {
+        $imovel = new IbsCbsImovelRequest(cMun: '3550308', unidades: [new IbsCbsUnidadeImobiliariaRequest(cCIB: 'AB12CD34')]);
+
+        $this->assertAceita($this->dps(
+            servico: $this->servico(cTribNac: '070201'),
+            ibscbs: $this->ibscbs(imovel: $imovel, cIndOp: '100301'),
+        ));
+    }
+
+    public function test_aguas_maritimas_restringem_o_cindop(): void
+    {
+        $this->assertRejeita(
+            $this->dps(servico: $this->servico(cLocPrestacao: '0000000'), ibscbs: $this->ibscbs(cIndOp: '100001')),
+            'E0915'
+        );
+    }
+
+    #[DataProvider('cindopDeAguasMaritimas')]
+    public function test_aguas_maritimas_aceitam_os_cindop_da_regra(string $cIndOp): void
+    {
+        $this->assertAceita($this->dps(servico: $this->servico(cLocPrestacao: '0000000'), ibscbs: $this->ibscbs(cIndOp: $cIndOp)));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function cindopDeAguasMaritimas(): array
+    {
+        $codigos = ['100101', '100102', '100201', '100301', '100302', '100401', '100501', '100502', '100601'];
+
+        return array_combine($codigos, array_map(static fn (string $c): array => [$c], $codigos));
+    }
+
+    public function test_cindop_fora_da_regra_de_aguas_maritimas_vale_em_local_comum(): void
+    {
+        $this->assertAceita($this->dps(ibscbs: $this->ibscbs(cIndOp: '100001')));
+    }
+
     // ===== imóvel: ajustes da base de cálculo de locação =====
 
     public function test_ajuste_de_locacao_valido_passa(): void
@@ -689,6 +769,7 @@ final class DpsValidatorNt009Test extends TestCase
         string $cTribNac = '010101',
         float $vServ = 1000.0,
         ?string $nbs = '123456789',
+        string $cLocPrestacao = '3550308',
     ): ServicoRequest {
         return new ServicoRequest(
             discriminacao: 'Serviço de teste',
@@ -697,7 +778,7 @@ final class DpsValidatorNt009Test extends TestCase
             descontoIncondicionado: $descIncond,
             descontoCondicionado: 0.0,
             aliquotaIss: 5.0,
-            codigoMunicipioPrestacao: '3550308',
+            codigoMunicipioPrestacao: $cLocPrestacao,
             codigoNbs: $nbs,
             documentosAjusteBc: $docs,
             percentualAjusteBcIssqn: $pct,

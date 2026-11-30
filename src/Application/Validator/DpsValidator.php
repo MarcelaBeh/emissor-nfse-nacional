@@ -55,6 +55,21 @@ class DpsValidator
         '70','71','72','73','74','75','98','99',
     ];
 
+    /** Código de local de prestação que indica águas marítimas (cLocPrestacao, RN E0915). */
+    private const COD_LOCAL_AGUAS_MARITIMAS = '0000000';
+
+    /** cIndOp admitidos quando o local da prestação são águas marítimas (RN E0915). */
+    private const CIND_OP_AGUAS_MARITIMAS = ['100101', '100102', '100201', '100301', '100302', '100401', '100501', '100502', '100601'];
+
+    /** cIndOp relativos a operações com imóveis (RN E0928 e E0932). */
+    private const CIND_OP_IMOVEL = ['020101', '020201', '020202', '020301', '020401'];
+
+    /**
+     * Subitens da lista de serviços de obras de construção civil, cujos imóveis são informados
+     * no grupo `obra` e não em `imovel` (RN E0928 e E0932).
+     */
+    private const CTRIB_NAC_OBRA = ['070201', '070202', '070401', '070501', '070502', '070601', '070602', '070701', '070801', '071701', '071901'];
+
     public function __construct(
         private ?CstClassTribRepository $cstClassTribRepository = null,
     ) {
@@ -744,6 +759,19 @@ class DpsValidator
             $errors[] = 'nDUE deve ter 14 caracteres (TSNumDUE)';
         }
 
+        // Declarações de importação e exportação conforme o vínculo com a movimentação temporária de bens.
+        $mov = $ce->movimentacaoTemporaria;
+        if ($mov === MovimentacaoTemporaria::VINCULADA_DI->value && $ce->numeroDeclaracaoUnicaImportacao === null) {
+            $errors[] = 'E0352: nDUIMP é obrigatório quando movTempBens = 2';
+        }
+        if ($mov === MovimentacaoTemporaria::VINCULADA_DE->value && $ce->numeroDeclaracaoUnicaExportacao === null) {
+            $errors[] = 'E0356: nDUE é obrigatório quando movTempBens = 3';
+        }
+        if ($mov === MovimentacaoTemporaria::NAO->value
+            && ($ce->numeroDeclaracaoUnicaImportacao !== null || $ce->numeroDeclaracaoUnicaExportacao !== null)) {
+            $errors[] = 'E0354: nDUIMP e nDUE não podem ser informados quando movTempBens = 1';
+        }
+
         if ($ce->enviarMDIC === null) {
             $errors[] = 'mdic é obrigatório (TSEnvMDIC)';
         } elseif (!in_array($ce->enviarMDIC, EnviarMdic::valores(), true)) {
@@ -755,6 +783,17 @@ class DpsValidator
     private function validateAtvEvento(ServicoRequest $s, array &$errors): void
     {
         $ae = $s->atvEvento;
+
+        // Item 12 e subitem 17.10 exigem o grupo; os demais códigos o proíbem, salvo o 99.01.01.
+        $exigeAtvEvento = str_starts_with($s->codigoTributacao, '12') || str_starts_with($s->codigoTributacao, '1710');
+        if ($exigeAtvEvento && $ae === null) {
+            $errors[] = 'E0390: o grupo atvEvento é obrigatório quando o código de tributação nacional pertencer ao item 12 ou subitem 17.10';
+        }
+        if (!$exigeAtvEvento && $ae !== null && $s->codigoTributacao !== '990101') {
+            $errors[] = 'E0392: o grupo atvEvento não é permitido quando o código de tributação nacional não pertencer '
+                . 'ao item 12 ou subitem 17.10, com exceção do 99.01.01';
+        }
+
         if ($ae === null) {
             return;
         }
@@ -1374,6 +1413,12 @@ class DpsValidator
             }
         }
 
+        if ($temCIndOp && $request->servico->codigoMunicipioPrestacao === self::COD_LOCAL_AGUAS_MARITIMAS
+            && !in_array($req->cIndOp, self::CIND_OP_AGUAS_MARITIMAS, true)) {
+            $errors[] = 'E0915: cIndOp deve ser ' . implode(', ', self::CIND_OP_AGUAS_MARITIMAS)
+                . ' quando o local da prestação ocorrer em águas marítimas (cLocPrestacao = 0000000)';
+        }
+
         if ($req->cst === '') {
             $errors[] = 'CST é obrigatório (TSRTCCodSitTrib)';
         } elseif (!preg_match('/^[0-9]{3}$/', $req->cst)) {
@@ -1576,16 +1621,25 @@ class DpsValidator
         $im = $req->imovel;
         $ehLocacao = str_starts_with($s->codigoTributacao, '9903');
         $exigeUnidade = in_array($req->cIndOp, ['020101', '020201', '020301'], true);
+        $ehObra = in_array($s->codigoTributacao, self::CTRIB_NAC_OBRA, true);
+        $cIndOpImovel = in_array($req->cIndOp, self::CIND_OP_IMOVEL, true);
 
         if ($im === null) {
             if ($ehLocacao) {
                 $errors[] = 'E0937: o grupo imovel/gLocacao deve ser informado para o subitem 99.03 do código de tributação nacional';
+            }
+            if (!$ehObra && $cIndOpImovel) {
+                $errors[] = 'E0932: o grupo imovel é obrigatório quando o cIndOp se refere a operações com imóveis';
             }
             if ($exigeUnidade) {
                 $errors[] = 'E0938: o grupo imovel/gUnidImob é obrigatório para o cIndOp informado';
             }
 
             return;
+        }
+
+        if (!$ehObra && $req->cIndOp !== null && $req->cIndOp !== '' && !$cIndOpImovel) {
+            $errors[] = 'E0928: o grupo imovel não é permitido quando o cIndOp não se refere a operações com imóveis';
         }
 
         if (!preg_match('/^[0-9]{7}$/', $im->cMun)) {

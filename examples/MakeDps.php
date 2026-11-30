@@ -389,8 +389,8 @@ $requestCompleto = new DpsRequest(
         estadoProvinciaExterior: 'NY',
     ),
     servico: new ServicoRequest(
-        discriminacao: 'Consultoria internacional e suporte técnico especializado',
-        codigoTributacao: '010101',
+        discriminacao: 'Produção de feira tecnológica internacional',
+        codigoTributacao: '121301', // item 12: o grupo atvEvento é obrigatório (E0390)
         codigoMunicipioPrestacao: '3550308',
         valorServicos: 25000.00,
         tribISSQN: '1',

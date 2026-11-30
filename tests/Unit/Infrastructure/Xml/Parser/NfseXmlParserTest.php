@@ -303,7 +303,7 @@ final class NfseXmlParserTest extends TestCase
 
     public function test_parse_ibscbs_sem_tributacao_tolera_grupos_ausentes(): void
     {
-        // CST 400/410/820: a NFS-e pode vir sem cLocalidadeIncid, valores, gIBS e gCBS (todos opcionais no XSD).
+        // CST com ind_gIBSCBS = 0: a NFS-e pode vir sem cLocalidadeIncid, valores, gIBS e gCBS (todos opcionais no XSD).
         $xml = <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">

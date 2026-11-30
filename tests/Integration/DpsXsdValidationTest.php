@@ -302,7 +302,7 @@ final class DpsXsdValidationTest extends TestCase
     #[DataProvider('cstSemTributacao')]
     public function test_dps_cst_sem_grupo_de_tributacao_validates_against_xsd(string $cst): void
     {
-        // CST 400/410/820: sem cIndOp e sem gIBSCBS (NT 009, item 2.16).
+        // CST com ind_gIBSCBS = 0 (400, 410, 620, 800, 810, 811, 820): sem cIndOp e sem gIBSCBS (NT 009, item 2.16).
         $ibscbs = new IbsCbsInfo(
             cst: new CodigoSituacaoTributaria($cst),
             cClassTrib: new CodigoClassificacaoTributaria($cst . '001'),

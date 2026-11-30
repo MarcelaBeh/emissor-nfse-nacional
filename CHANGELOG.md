@@ -16,8 +16,8 @@ produção deve permanecer na linha 2.x até a virada.
 
 ### Alterado
 - Leiaute da DPS: `finNFSe` obrigatório em `infDPS` (`DpsRequest::$finNFSe`, padrão `"0"`); `CST` e `cClassTrib` sobem para
-  `valores/trib`; o grupo `gIBSCBS` é omitido nos CSTs 400, 410 e 820 (`IbsCbsRequest::$informarGIBSCBS` força ou suprime);
-  `cIndOp` opcional; série de 1 a 89999.
+  `valores/trib`; o grupo `gIBSCBS` é omitido nos CSTs com `ind_gIBSCBS` igual a 0 (`IbsCbsRequest::$informarGIBSCBS` força
+  ou suprime); `cIndOp` opcional; série de 1 a 89999.
 - Resposta da NFS-e: `vCalcDR` vira `vCalcAjusteBCISSQN`, `vCalcReeRepRes` vira `vCalcAjusteBCIBSCBS` e entra
   `vCalcAjusteBCLocImoveis`. O `IbscbsResponseValidator` aplica as RNs novas.
 - CNPJ alfanumérico em `Cnpj`, `ChaveAcesso`, `Dps::gerarIdDps()` e nos validadores. O `Id` da DPS vem do `DpsIdService`.
@@ -27,8 +27,8 @@ produção deve permanecer na linha 2.x até a virada.
   `numeroDeclaracaoUnicaImportacao` (15 posições) e `numeroDeclaracaoUnicaExportacao` (14). Em `ModoPrestacao`, os valores
   3 e 4 mudaram de significado (3 é movimento temporário de pessoas físicas, 4 é consumo no exterior) e entrou o 5.
 - Tabela `cClassTrib` atualizada para o IT 2025.002 v1.71 (173 classificações): entram `000006`, `200055` e `200056`;
-  `410028` e `410034` deixam de valer em NFS-e. O `gIBSCBS` é omitido em todos os CSTs com `ind_gIBSCBS` igual a 0
-  (400, 410, 620, 800, 810, 811 e 820), não só nos três que a NT cita.
+  `410028` e `410034` deixam de valer em NFS-e. Os CSTs com `ind_gIBSCBS` igual a 0 são 400, 410, 620, 800, 810, 811 e 820,
+  não só os três que a NT cita.
 
 ### Adicionado
 - `vAjusteBC` (`ServicoRequest::$documentosAjusteBc`, enum `TipoAjusteBC`), operações com imóveis (`IbsCbsImovelRequest`
@@ -36,6 +36,9 @@ produção deve permanecer na linha 2.x até a virada.
 - Código da RN oficial nas mensagens de validação.
 - `ServicoRequest::$valorAjusteBcIbsCbsComExt` (`vAjusteBCIBSCBSComExt`, E0500 e E0501), `AtvEventoRequest::$codigoMunicipio`
   (`cMun` do evento, E0393 e E0394) e `verCalcIBSCBS` na NFS-e lida.
+- Validações locais da release 2: `atvEvento` obrigatório no item 12 e no subitem 17.10 e proibido nos demais, salvo
+  99.01.01 (E0390 e E0392); `nDUIMP` e `nDUE` conforme `movTempBens` (E0352, E0354 e E0356); grupo `imovel` conforme o
+  `cIndOp` (E0928 e E0932); `cIndOp` restrito em águas marítimas (E0915).
 
 ### Corrigido
 - `vAjusteBC`: os tipos 101, 103, 104 e 199 exigem documento fiscal, não `docOutro` (E0479), e `docFiscalOutro` só vale
@@ -54,7 +57,9 @@ produção deve permanecer na linha 2.x até a virada.
 - Troque `documentosDeducao` e `reeRepRes` por `documentosAjusteBc`, sem mapeamento automático (exige `vTotDoc`,
   `vAjusteAplic` e um comprobatório: `dFeNacional`, `docFiscalOutro` ou `docOutro`).
 - Mova `finNFSe`, `indDest` e `dest` de `IbsCbsRequest` para `DpsRequest`.
-- Em `comExterior`, troque os campos renomeados e revise os valores 3 e 4 de `modoPrestacao`.
+- Em `comExterior`, troque os campos renomeados e revise os valores 3 e 4 de `modoPrestacao`. Informe `nDUIMP` quando
+  `movTempBens` for 2 e `nDUE` quando for 3; com `movTempBens` 1, nenhum dos dois.
+- Informe `atvEvento` nos serviços do item 12 e do subitem 17.10 e retire-o dos demais (exceto 99.01.01).
 - Reescreva `imovel`: `cMun` é obrigatório; `inscImobFisc`, `cCIB` e o endereço passam para cada unidade.
 - CNPJ alfanumérico no request: maiúsculas e sem máscara.
 - Tire `prefeitura` da configuração e o município de `ConfigFactory` (`createDefault('3550308', 2)` vira `createDefault(2)`).

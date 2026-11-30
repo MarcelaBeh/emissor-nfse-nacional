@@ -10,9 +10,9 @@ final readonly class IbsCbsRequest
      * @param string[]|null $refNFSeList
      * @param IbsCbsBemMovelRequest[]|null $bensMoveis
      * @param string|null $cIndOp Código do indicador da operação. Não deve ser informado quando o
-     *                            CST não tem grupo de tributação IBS/CBS (400, 410, 820).
+     *                            CST não tem grupo de tributação IBS/CBS (ind_gIBSCBS = 0).
      * @param bool|null $informarGIBSCBS Força (true) ou suprime (false) o grupo `gIBSCBS`.
-     *                                   Padrão (null): decide pelo CST (omitido em 400/410/820).
+     *                                   Padrão (null): decide pelo CST (omitido quando ind_gIBSCBS = 0).
      */
     public function __construct(
         public string $cst,
