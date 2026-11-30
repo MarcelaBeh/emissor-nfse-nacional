@@ -9,10 +9,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
-**BREAKING.** Adequação à NT 009 v1.01 (releases 1 e 2), esquemas de produção restrita de 24/11/2026
-(`esquemas-xsd-producao-restrita-20261124`). O XML novo **não é compatível com o leiaute de produção atual (NT 004)**,
-nem o antigo com o novo. O cronograma do gov.br prevê a produção em 07/12/2026, sujeito a alteração: quem emite em
-produção deve permanecer na linha 2.x até a virada.
+## [v3.0.0-rc.1] - 2026-11-30
+
+**Pré-lançamento da 3.0.0. BREAKING.** Adequação à NT 009 v1.01 (releases 1 e 2), esquemas de produção restrita de
+24/11/2026 (`esquemas-xsd-producao-restrita-20261124`). O XML novo **não é compatível com o leiaute de produção atual
+(NT 004)**, nem o antigo com o novo. O cronograma do gov.br prevê a produção em 07/12/2026, sujeito a alteração: quem emite
+em produção deve permanecer na linha 2.x até a virada. O Composer não instala este pré-lançamento por padrão; para testar
+na produção restrita, use `composer require marcelabeh/emissor-nfse-nacional:^3.0@RC`. Faltam a tabela de `cIndOp` e os
+condomínios (release 3), previstos para a `3.0.0`.
 
 ### Alterado
 - Leiaute da DPS: `finNFSe` obrigatório em `infDPS` (`DpsRequest::$finNFSe`, padrão `"0"`); `CST` e `cClassTrib` sobem para
@@ -449,7 +453,9 @@ Ajustes de leiaute confirmados pela **NT-007 SE/CGNFS-e v1.0**.
 - Facade `NfseNacionalFacade` para uso simplificado
 - PHPStan level 8 configurado (0 erros)
 
-[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.2...HEAD
+[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.1...HEAD
+[v3.0.0-rc.1]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.4.0...v3.0.0-rc.1
+[v2.4.0]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.2...v2.4.0
 [v2.3.2]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.1...v2.3.2
 [v2.3.1]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.0...v2.3.1
 [v2.3.0]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.2.9...v2.3.0
