@@ -6,10 +6,14 @@ namespace MarcelaBeh\EmissorNfseNacional\Application\DTO\Request;
 
 final readonly class TomadorRequest
 {
+    /**
+     * Quando o tomador é o emitente da DPS (`tpEmit` 2), ele é identificado só por CNPJ ou CPF e o nome
+     * (`razaoSocial` nulo) e o endereço não são enviados (RN E0225 e E0236).
+     */
     public function __construct(
         public ?string $documento,
         public bool $isCnpj,
-        public string $razaoSocial,
+        public ?string $razaoSocial,
         public ?string $telefone,
         public ?string $email,
         public ?string $logradouro,

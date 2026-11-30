@@ -10,6 +10,7 @@ use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsDestRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsFornecedorRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsUnidadeImobiliariaRequest;
+use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\PrestadorRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\ServicoRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\Exception\ValidationException;
 use MarcelaBeh\EmissorNfseNacional\Domain\Contract\CstClassTribRepository;
@@ -85,6 +86,7 @@ class DpsValidator
         $this->validateDestinatario($request, $errors);
         $this->validateIntermediario($request, $errors);
         $this->validateServico($request, $errors);
+        $this->validateImportacaoDeServico($request, $errors);
         $this->validateIbsCbs($request, $errors);
         $this->validateSubstituicao($request, $errors);
 
@@ -106,6 +108,16 @@ class DpsValidator
 
         if ($request->cMotivoEmisTI !== null && !in_array($request->cMotivoEmisTI, MotivoEmissaoTI::valores(), true)) {
             $errors[] = 'cMotivoEmisTI inválido (TSMotivoEmisTI)';
+        }
+
+        // O motivo da emissão só existe quando o emitente não é o prestador, e então só vale a importação de serviço.
+        if ($request->tipoEmissao === TipoEmitente::PRESTADOR->value && $request->cMotivoEmisTI !== null) {
+            $errors[] = 'E0029: cMotivoEmisTI não pode ser informado quando o emitente é o prestador (tpEmit = 1)';
+        }
+        if ($this->emitidaPorTomadorOuIntermediario($request)
+            && $request->cMotivoEmisTI !== MotivoEmissaoTI::IMPORTACAO_SERVICO->value) {
+            $errors[] = 'E0031: cMotivoEmisTI é obrigatório e deve ser 1 (importação de serviço) quando o emitente é o tomador '
+                . 'ou o intermediário (tpEmit = 2 ou 3)';
         }
 
         // TSSerieDPS (XSD NT 009): [0-9]{1,4}|[0-8][0-9]{4}, ou seja, 1 a 89999. A faixa 90000 a 99999
@@ -142,10 +154,12 @@ class DpsValidator
         if (!preg_match('/^[0-9]{7}$/', $request->codigoMunicipioEmissor)) {
             $errors[] = 'cLocEmi deve ter exatamente 7 dígitos numéricos (TSCodMunIBGE)';
         }
+    }
 
-        if ($request->chNFSeRej !== null && !preg_match(ChaveAcesso::PADRAO, $request->chNFSeRej)) {
-            $errors[] = 'chNFSeRej deve ter 50 posições, com letras A-Z somente na inscrição federal (posições 10 a 23) (TSChaveNFSe)';
-        }
+    /** O emitente da DPS é o tomador (tpEmit = 2) ou o intermediário (tpEmit = 3): importação de serviço. */
+    private function emitidaPorTomadorOuIntermediario(DpsRequest $request): bool
+    {
+        return in_array($request->tipoEmissao, [TipoEmitente::TOMADOR->value, TipoEmitente::INTERMEDIARIO->value], true);
     }
 
     /** @param array<string> $errors */
@@ -180,11 +194,37 @@ class DpsValidator
             $idCount++;
         }
 
+        // Na importação de serviço o prestador é estrangeiro; quando é o emitente, só CNPJ ou CPF.
+        $importacao = $this->emitidaPorTomadorOuIntermediario($request);
+
         if ($idCount === 0) {
-            $errors[] = 'Prestador deve ter CNPJ, CPF, NIF ou cNaoNIF';
+            $errors[] = $importacao
+                ? 'Prestador da importação de serviço deve ser identificado por NIF ou cNaoNIF'
+                : 'Prestador deve ter CNPJ ou CPF';
         }
         if ($idCount > 1) {
             $errors[] = 'Prestador: CNPJ, CPF, NIF e cNaoNIF são mutuamente exclusivos';
+        }
+
+        if ($importacao) {
+            if ($p->documento !== null) {
+                $errors[] = $p->isCnpj === false
+                    ? 'E0109: o CPF do prestador não pode ser informado quando o emitente é o tomador ou o intermediário (importação de serviço)'
+                    : 'E0086: o CNPJ do prestador não pode ser informado quando o emitente é o tomador ou o intermediário (importação de serviço)';
+            }
+            if ($p->regEspTrib !== null && $p->regEspTrib !== 0) {
+                $errors[] = 'E0179: regEspTrib deve ser 0 (Nenhum) quando o emitente é o tomador ou o intermediário';
+            }
+            if ($p->razaoSocial === '') {
+                $errors[] = 'E0122: o nome do prestador é obrigatório quando o emitente é o tomador ou o intermediário';
+            }
+        } else {
+            if ($p->nif !== null) {
+                $errors[] = 'E0112: o prestador, quando emitente da DPS, não pode ser identificado pelo NIF';
+            }
+            if ($p->codigoNaoNif !== null) {
+                $errors[] = 'E0114: o prestador, quando emitente da DPS, não pode ser identificado pelo cNaoNIF';
+            }
         }
 
         if ($p->documento !== null) {
@@ -215,11 +255,11 @@ class DpsValidator
             $errors[] = 'IM do prestador deve ter 1 a 15 caracteres (TSInscMun)';
         }
 
-        // cMun NÃO faz parte do grupo <end>: alimenta cLocEmi e é sempre obrigatório.
-        if (!preg_match('/^[0-9]{7}$/', $p->codigoMunicipio)) {
+        if ($importacao) {
+            $this->validateEnderecoExteriorDoPrestador($p, $errors);
+        } elseif ($p->codigoMunicipio === null || !preg_match('/^[0-9]{7}$/', $p->codigoMunicipio)) {
             $errors[] = 'cMun do prestador deve ter 7 dígitos numéricos (TSCodMunIBGE)';
         }
-
 
         $temEndereco = $p->logradouro !== null
             || $p->numero !== null
@@ -228,7 +268,7 @@ class DpsValidator
             || $p->uf !== null
             || $p->cep !== null;
 
-        if ($temEndereco) {
+        if (!$importacao && $temEndereco) {
             if (!preg_match('/^[0-9]{8}$/', (string) $p->cep)) {
                 $errors[] = 'CEP do prestador deve ter 8 dígitos numéricos (TSCEP)';
             }
@@ -269,17 +309,130 @@ class DpsValidator
         }
     }
 
+    /**
+     * Regras da DPS emitida pelo tomador ou intermediário (importação de serviço): a operação é tributável, o ISSQN
+     * é retido pelo próprio emitente e as informações de comércio exterior e da NBS são obrigatórias.
+     *
+     * @param array<string> $errors
+     */
+    private function validateImportacaoDeServico(DpsRequest $request, array &$errors): void
+    {
+        if (!$this->emitidaPorTomadorOuIntermediario($request)) {
+            return;
+        }
+
+        $s = $request->servico;
+
+        if ($s->tribISSQN !== TributacaoIssqn::OPERACAO_TRIBUTAVEL->value) {
+            $errors[] = 'E0531: a operação deve ser tributável (tribISSQN = 1) quando o emitente é o tomador ou o intermediário';
+        }
+
+        $retencaoEsperada = $request->tipoEmissao === TipoEmitente::TOMADOR->value
+            ? TipoRetencaoIssqn::RETIDO_TOMADOR
+            : TipoRetencaoIssqn::RETIDO_INTERMEDIARIO;
+        if ($s->tpRetISSQN !== $retencaoEsperada->value) {
+            $errors[] = ($request->tipoEmissao === TipoEmitente::TOMADOR->value ? 'E0650' : 'E0652')
+                . ': o ISSQN deve ser retido pelo emitente (tpRetISSQN = ' . $retencaoEsperada->value . ') na importação de serviço';
+        }
+
+        if ($s->comExterior === null) {
+            $errors[] = 'E0331: o grupo comExt é obrigatório na importação de serviço';
+        }
+
+        if ($s->codigoNbs === null || $s->codigoNbs === '') {
+            $errors[] = 'E0320: o código da NBS (cNBS) é obrigatório na importação de serviço';
+        }
+    }
+
+    /**
+     * Endereço do prestador na importação de serviço: obrigatório e no exterior (RN E0129 e E0142), nunca nacional (E0124).
+     *
+     * @param array<string> $errors
+     */
+    private function validateEnderecoExteriorDoPrestador(PrestadorRequest $p, array &$errors): void
+    {
+        $temEnderecoNacional = ($p->codigoMunicipio !== null && $p->codigoMunicipio !== '')
+            || ($p->uf !== null && $p->uf !== '')
+            || ($p->cep !== null && $p->cep !== '');
+        if ($temEnderecoNacional) {
+            $errors[] = 'E0124: o endereço nacional do prestador não pode ser informado quando o emitente é o tomador ou o intermediário';
+        }
+
+        $temEnderecoExterior = $p->codigoPais !== null && $p->codigoPais !== '';
+        if (!$temEnderecoExterior) {
+            $errors[] = 'E0129 e E0142: o endereço do prestador deve ser informado no exterior (cPais, cEndPost, xCidade, xEstProvReg, '
+                . 'xLgr, nro e xBairro) quando o emitente é o tomador ou o intermediário';
+
+            return;
+        }
+
+        if (!preg_match('/^[A-Z]{2}$/', $p->codigoPais)) {
+            $errors[] = 'cPais do prestador deve ser 2 letras maiúsculas (TSCodPaisISO)';
+        }
+        if ($p->codigoPostalExterior === null || mb_strlen($p->codigoPostalExterior, 'UTF-8') < 1 || mb_strlen($p->codigoPostalExterior, 'UTF-8') > 11) {
+            $errors[] = 'cEndPost do prestador é obrigatório e deve ter 1 a 11 caracteres para endereço exterior (TSCodigoEndPostal)';
+        }
+        if ($p->nomeCidadeExterior === null || mb_strlen($p->nomeCidadeExterior, 'UTF-8') < 1 || mb_strlen($p->nomeCidadeExterior, 'UTF-8') > 60) {
+            $errors[] = 'xCidade do prestador é obrigatória e deve ter 1 a 60 caracteres para endereço exterior (TSCidade)';
+        }
+        if ($p->estadoProvinciaExterior === null || mb_strlen($p->estadoProvinciaExterior, 'UTF-8') < 1 || mb_strlen($p->estadoProvinciaExterior, 'UTF-8') > 60) {
+            $errors[] = 'xEstProvReg do prestador é obrigatório e deve ter 1 a 60 caracteres para endereço exterior (TSEstadoProvRegiao)';
+        }
+
+        if (empty($p->logradouro)) {
+            $errors[] = 'xLgr do prestador é obrigatório quando o endereço é informado (TSLogradouro)';
+        } elseif (mb_strlen($p->logradouro, 'UTF-8') > 255) {
+            $errors[] = 'xLgr do prestador deve ter no máximo 255 caracteres (TSLogradouro)';
+        }
+        if (empty($p->numero)) {
+            $errors[] = 'nro do prestador é obrigatório quando o endereço é informado (TSNumeroEndereco)';
+        } elseif (mb_strlen($p->numero, 'UTF-8') > 60) {
+            $errors[] = 'nro do prestador deve ter no máximo 60 caracteres (TSNumeroEndereco)';
+        }
+        if ($p->complemento !== null && (mb_strlen($p->complemento, 'UTF-8') < 1 || mb_strlen($p->complemento, 'UTF-8') > 156)) {
+            $errors[] = 'xCpl do prestador deve ter 1 a 156 caracteres (TSComplementoEndereco)';
+        }
+        if (empty($p->bairro)) {
+            $errors[] = 'xBairro do prestador é obrigatório quando o endereço é informado (TSBairro)';
+        } elseif (mb_strlen($p->bairro, 'UTF-8') > 60) {
+            $errors[] = 'xBairro do prestador deve ter no máximo 60 caracteres (TSBairro)';
+        }
+    }
+
     /** @param array<string> $errors */
     private function validateTomador(DpsRequest $request, array &$errors): void
     {
         $t = $request->tomador;
+        $emitente = $request->tipoEmissao === TipoEmitente::TOMADOR->value;
+
         if ($t === null) {
+            if ($emitente) {
+                $errors[] = 'E1282 e E1285: o tomador deve ser informado, com CNPJ ou CPF, quando é o emitente da DPS (tpEmit = 2)';
+            }
+
             return;
         }
 
-        if (empty($t->razaoSocial)) {
+        if ($emitente) {
+            // O tomador que emite a DPS é identificado pelo CNPJ ou CPF do certificado, sem nome nem endereço.
+            if ($t->razaoSocial !== null && $t->razaoSocial !== '') {
+                $errors[] = 'E0225: o nome do tomador não pode ser informado quando ele é o emitente da DPS (tpEmit = 2)';
+            }
+            if ($t->nif !== null) {
+                $errors[] = 'E0222: o tomador, quando emitente da DPS, não pode ser identificado pelo NIF';
+            }
+            if ($t->codigoNaoNif !== null) {
+                $errors[] = 'E0224: o tomador, quando emitente da DPS, não pode ser identificado pelo cNaoNIF';
+            }
+            if (!empty($t->codigoMunicipio) || !empty($t->cep) || !empty($t->logradouro) || !empty($t->numero)
+                || !empty($t->complemento) || !empty($t->bairro) || !empty($t->uf) || $t->codigoPais !== null) {
+                $errors[] = 'E0236: o endereço do tomador não deve ser informado quando ele é o emitente da DPS (tpEmit = 2)';
+            }
+        } elseif (empty($t->razaoSocial)) {
             $errors[] = 'xNome do tomador é obrigatória (TSNomeRazaoSocial)';
-        } elseif (mb_strlen($t->razaoSocial, 'UTF-8') > 300) {
+        }
+
+        if ($t->razaoSocial !== null && mb_strlen($t->razaoSocial, 'UTF-8') > 300) {
             $errors[] = 'xNome do tomador deve ter no máximo 300 caracteres (TSNomeRazaoSocial)';
         }
 
@@ -404,13 +557,36 @@ class DpsValidator
     private function validateIntermediario(DpsRequest $request, array &$errors): void
     {
         $i = $request->intermediario;
+        $emitente = $request->tipoEmissao === TipoEmitente::INTERMEDIARIO->value;
+
         if ($i === null) {
+            if ($emitente) {
+                $errors[] = 'E1282 e E1285: o intermediário deve ser informado, com CNPJ ou CPF, quando é o emitente da DPS (tpEmit = 3)';
+            }
+
             return;
         }
 
-        if (empty($i->razaoSocial)) {
+        if ($emitente) {
+            // O intermediário que emite a DPS é identificado pelo CNPJ ou CPF do certificado, sem nome nem endereço.
+            if ($i->razaoSocial !== null && $i->razaoSocial !== '') {
+                $errors[] = 'E0295: o nome do intermediário não pode ser informado quando ele é o emitente da DPS (tpEmit = 3)';
+            }
+            if ($i->nif !== null) {
+                $errors[] = 'E0280: o intermediário, quando emitente da DPS, não pode ser identificado pelo NIF';
+            }
+            if ($i->codigoNaoNif !== null) {
+                $errors[] = 'E0284: o intermediário, quando emitente da DPS, não pode ser identificado pelo cNaoNIF';
+            }
+            if (!empty($i->codigoMunicipio) || !empty($i->cep) || !empty($i->logradouro) || !empty($i->numero)
+                || !empty($i->complemento) || !empty($i->bairro) || !empty($i->uf) || $i->codigoPais !== null) {
+                $errors[] = 'E0291: o endereço do intermediário não deve ser informado quando ele é o emitente da DPS (tpEmit = 3)';
+            }
+        } elseif (empty($i->razaoSocial)) {
             $errors[] = 'xNome do intermediário é obrigatória (TSNomeRazaoSocial)';
-        } elseif (mb_strlen($i->razaoSocial, 'UTF-8') > 300) {
+        }
+
+        if ($i->razaoSocial !== null && mb_strlen($i->razaoSocial, 'UTF-8') > 300) {
             $errors[] = 'xNome do intermediário deve ter no máximo 300 caracteres (TSNomeRazaoSocial)';
         }
 
@@ -575,10 +751,6 @@ class DpsValidator
         // pAliq é TSDec1V2: 1 dígito inteiro + 2 decimais, máximo 9.99 (cobre o teto legal de ISS de 5%).
         if ($s->aliquotaIss < 0 || $s->aliquotaIss > 9.99) {
             $errors[] = 'pAliq deve estar entre 0 e 9.99 (TSDec1V2)';
-        }
-
-        if ($s->valorRecebido !== null && $s->valorRecebido <= 0) {
-            $errors[] = 'vReceb deve ser maior que zero (TSDec15V2)';
         }
 
         $this->validateLocPrest($s, $errors);
@@ -2039,19 +2211,24 @@ class DpsValidator
      */
     private function validateChaveSubstituidaDoMesmoEmitente(DpsRequest $request, string $chave, array &$errors): void
     {
-        $prestador = $request->prestador;
-        if ($prestador->documento === null || $prestador->isCnpj === null) {
+        // A inscrição do Id da DPS é a do emitente: prestador, tomador ou intermediário.
+        $emitente = match ($request->tipoEmissao) {
+            TipoEmitente::TOMADOR->value => $request->tomador,
+            TipoEmitente::INTERMEDIARIO->value => $request->intermediario,
+            default => $request->prestador,
+        };
+        if ($emitente === null || $emitente->documento === null || $emitente->isCnpj === null) {
             return; // sem CNPJ ou CPF não há Id da DPS para comparar
         }
 
-        $documentoValido = $prestador->isCnpj
-            ? preg_match(Cnpj::PADRAO, $prestador->documento) === 1
-            : preg_match('/^[0-9]{11}$/', $prestador->documento) === 1;
+        $documentoValido = $emitente->isCnpj
+            ? preg_match(Cnpj::PADRAO, $emitente->documento) === 1
+            : preg_match('/^[0-9]{11}$/', $emitente->documento) === 1;
         if (!$documentoValido) {
-            return; // o documento do prestador já é recusado em outra validação
+            return; // o documento do emitente já é recusado em outra validação
         }
 
-        [$tipoInscricao, $inscricao] = DpsIdService::inscricaoFederal($prestador->isCnpj, $prestador->documento);
+        [$tipoInscricao, $inscricao] = DpsIdService::inscricaoFederal($emitente->isCnpj, $emitente->documento);
 
         $divergencias = [];
         if (substr($chave, 0, 7) !== $request->codigoMunicipioEmissor) {
@@ -2066,7 +2243,7 @@ class DpsValidator
 
         if ($divergencias !== []) {
             $errors[] = 'E0042: a chave da NFS-e a ser substituída (chSubstda) não corresponde a esta DPS em: '
-                . implode(', ', $divergencias) . '; o município, o tipo de inscrição e a inscrição devem ser os do prestador';
+                . implode(', ', $divergencias) . '; o município, o tipo de inscrição e a inscrição devem ser os do emitente';
         }
     }
 

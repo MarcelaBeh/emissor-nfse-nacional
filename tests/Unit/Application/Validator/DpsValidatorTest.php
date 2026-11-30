@@ -1207,51 +1207,6 @@ final class DpsValidatorTest extends TestCase
         $this->validator->validate($request);
     }
 
-    public function test_valor_recebido_zero_throws(): void
-    {
-        $request = $this->createValidDpsRequest(
-            servico: new ServicoRequest(
-                discriminacao: 'test',
-                codigoTributacao: '010101',
-                codigoMunicipioPrestacao: '3550308',
-                valorServicos: 1000.0,
-                descontoIncondicionado: 0,
-                descontoCondicionado: 0,
-                aliquotaIss: 5.0,
-                codigoNbs: '123456789',
-                valorRecebido: 0,
-            ),
-        );
-
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('vReceb');
-        $this->validator->validate($request);
-    }
-
-    public function test_valor_recebido_positive_passes(): void
-    {
-        $request = $this->createValidDpsRequest(
-            servico: new ServicoRequest(
-                discriminacao: 'test',
-                codigoTributacao: '010101',
-                codigoMunicipioPrestacao: '3550308',
-                valorServicos: 1000.0,
-                descontoIncondicionado: 0,
-                descontoCondicionado: 0,
-                aliquotaIss: 5.0,
-                codigoNbs: '123456789',
-                valorRecebido: 500.0,
-                totTribTipo: 'indTotTrib',
-                indTotTrib: '0',
-                tribISSQN: '1',
-                tpRetISSQN: '1',
-            ),
-        );
-
-        $this->validator->validate($request);
-        $this->expectNotToPerformAssertions();
-    }
-
     public function test_com_exterior_valid_passes(): void
     {
         $request = $this->createValidDpsRequest(

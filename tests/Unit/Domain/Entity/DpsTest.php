@@ -6,11 +6,13 @@ namespace MarcelaBeh\EmissorNfseNacional\Tests\Unit\Domain\Entity;
 
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Dps;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Endereco;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Intermediario;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Prestador;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Servico;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Tomador;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\FinalidadeNfse;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\IndicadorDestinacao;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\MotivoEmissaoTI;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\RegimeTributario;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAmbiente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
@@ -170,8 +172,89 @@ final class DpsTest extends TestCase
         $dps = $this->novaDps(prestador: $prestador);
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('Prestador deve ter CNPJ ou CPF');
+        $this->expectExceptionMessage('O emitente deve ter CNPJ ou CPF');
         $dps->gerarIdDps();
+    }
+
+    private function dpsDoEmitente(TipoEmitente $tipo, ?MotivoEmissaoTI $motivo, ?Tomador $tomador, ?Intermediario $intermediario = null): Dps
+    {
+        return new Dps(
+            tipoAmbiente: TipoAmbiente::HOMOLOGACAO,
+            dataEmissao: new \DateTimeImmutable('2026-06-15T10:00:00'),
+            versaoAplicacao: '1.0.0',
+            serie: 1,
+            numero: 123,
+            dataCompetencia: new \DateTimeImmutable('2026-06-01'),
+            tipoEmissao: $tipo,
+            cMotivoEmisTI: $motivo,
+            codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: IndicadorDestinacao::TOMADOR,
+            prestador: $this->createPrestador(),
+            tomador: $tomador,
+            intermediario: $intermediario,
+            servico: $this->createServico(),
+        );
+    }
+
+    public function test_gerar_id_dps_usa_a_inscricao_do_tomador_quando_ele_e_o_emitente(): void
+    {
+        $tomador = new Tomador(documento: new Cnpj('33444555000181'), razaoSocial: null, telefone: null, email: null, endereco: null);
+
+        $id = $this->dpsDoEmitente(TipoEmitente::TOMADOR, MotivoEmissaoTI::IMPORTACAO_SERVICO, $tomador)->gerarIdDps();
+
+        $this->assertSame('DPS3550308233444555000181' . '00001' . '000000000000123', $id);
+    }
+
+    public function test_gerar_id_dps_usa_a_inscricao_do_intermediario_quando_ele_e_o_emitente(): void
+    {
+        $intermediario = new Intermediario(
+            documento: new Cpf('12345678909'),
+            razaoSocial: null,
+            inscricaoMunicipal: null,
+            telefone: null,
+            email: null,
+            endereco: null,
+        );
+
+        $id = $this->dpsDoEmitente(TipoEmitente::INTERMEDIARIO, MotivoEmissaoTI::IMPORTACAO_SERVICO, $this->createTomador(), $intermediario)->gerarIdDps();
+
+        $this->assertSame('DPS3550308100012345678909' . '00001' . '000000000000123', $id);
+    }
+
+    public function test_motivo_da_emissao_nao_pode_ser_informado_pelo_prestador(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('cMotivoEmisTI não pode ser informado');
+
+        $this->dpsDoEmitente(TipoEmitente::PRESTADOR, MotivoEmissaoTI::IMPORTACAO_SERVICO, $this->createTomador());
+    }
+
+    public function test_motivo_da_emissao_e_obrigatorio_e_so_admite_importacao_para_tomador_e_intermediario(): void
+    {
+        foreach ([null, MotivoEmissaoTI::OBRIGADO_LEGISLACAO_MUNICIPAL, MotivoEmissaoTI::RECUSA_EMISSAO_PRESTADOR, MotivoEmissaoTI::REJEICAO_NFSE_PRESTADOR] as $motivo) {
+            try {
+                $this->dpsDoEmitente(TipoEmitente::TOMADOR, $motivo, $this->createTomador());
+                $this->fail('Era esperada InvalidArgumentException');
+            } catch (\InvalidArgumentException $e) {
+                $this->assertStringContainsString('cMotivoEmisTI deve ser 1', $e->getMessage());
+            }
+        }
+    }
+
+    public function test_tomador_emitente_exige_o_grupo_tomador(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('O tomador deve ser informado');
+
+        $this->dpsDoEmitente(TipoEmitente::TOMADOR, MotivoEmissaoTI::IMPORTACAO_SERVICO, null);
+    }
+
+    public function test_intermediario_emitente_exige_o_grupo_intermediario(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('O intermediário deve ser informado');
+
+        $this->dpsDoEmitente(TipoEmitente::INTERMEDIARIO, MotivoEmissaoTI::IMPORTACAO_SERVICO, $this->createTomador());
     }
 
     public function test_finalidade_padrao_e_nfse_regular(): void

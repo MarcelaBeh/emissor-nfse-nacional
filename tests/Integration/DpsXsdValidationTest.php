@@ -1025,7 +1025,6 @@ final class DpsXsdValidationTest extends TestCase
             codigoNbs: '123456789',
             codigoTributacaoMunicipal: '123',
             codigoInternoContribuinte: 'INT001',
-            valorRecebido: 24300.00,
             comExterior: $comExterior,
             atvEvento: $atvEvento,
             infoCompl: $infoCompl,
@@ -1136,7 +1135,6 @@ final class DpsXsdValidationTest extends TestCase
         ?Intermediario $intermediario = null,
         ?Substituicao $substituicao = null,
         ?MotivoEmissaoTI $cMotivoEmisTI = null,
-        ?ChaveAcesso $chNFSeRej = null,
         int $serie = 1,
         Cnpj|Cpf|null $prestadorDocumento = null,
         Cnpj|Cpf|null $tomadorDocumento = null,
@@ -1189,7 +1187,6 @@ final class DpsXsdValidationTest extends TestCase
             intermediario: $intermediario,
             substituicao: $substituicao,
             cMotivoEmisTI: $cMotivoEmisTI,
-            chNFSeRej: $chNFSeRej,
         );
     }
 

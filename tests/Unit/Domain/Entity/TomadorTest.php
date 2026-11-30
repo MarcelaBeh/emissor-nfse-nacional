@@ -142,7 +142,7 @@ final class TomadorTest extends TestCase
     public function test_create_empty_razao_social_throws(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Razão social do tomador é obrigatória');
+        $this->expectExceptionMessage('Razão social do tomador não pode ser vazia');
 
         new Tomador(
             documento: null,
@@ -151,6 +151,19 @@ final class TomadorTest extends TestCase
             email: null,
             endereco: $this->createEnderecoNacional(),
         );
+    }
+
+    public function test_razao_social_ausente_e_admitida_quando_o_tomador_e_o_emitente(): void
+    {
+        $tomador = new Tomador(
+            documento: new Cnpj('11444777000161'),
+            razaoSocial: null,
+            telefone: null,
+            email: null,
+            endereco: null,
+        );
+
+        $this->assertNull($tomador->getRazaoSocial());
     }
 
     public function test_create_razao_social_exceeds_150_chars_throws(): void

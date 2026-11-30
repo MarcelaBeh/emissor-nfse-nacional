@@ -22,7 +22,6 @@ final readonly class ServicoRequest
         public ?string $codigoPaisResultado = null,
         public ?string $codigoTributacaoMunicipal = null,
         public ?string $codigoInternoContribuinte = null,
-        public ?float $valorRecebido = null,
         public ?ComExteriorRequest $comExterior = null,
         public ?AtvEventoRequest $atvEvento = null,
         public ?InfoComplRequest $infoCompl = null,

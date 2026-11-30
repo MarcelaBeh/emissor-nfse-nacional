@@ -48,7 +48,7 @@ use MarcelaBeh\EmissorNfseNacional\Infrastructure\Xml\Builder\DpsXmlBuilder;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Xml\Parser\NfseXmlParser;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Xml\Validator\XsdValidator;
 
-// ─── 1. Config ───────────────────────────────────────────────────────────────
+// 1. Config ───────────────────────────────────────────────────────────────
 $config = new stdClass();
 $config->tpamb = 2; // 1-Produção, 2-Homologação
 $configJson = json_encode($config);
@@ -57,7 +57,7 @@ $certContent = file_get_contents('certificado.pfx');
 $certPassword = 'senha_certificado';
 $cert = \NFePHP\Common\Certificate::readPfx($certContent, $certPassword);
 
-// ─── 2. Infra ────────────────────────────────────────────────────────────────
+// 2. Infra ────────────────────────────────────────────────────────────────
 $configuration = new Configuration([
     'tpAmb' => $config->tpamb,
 ]);
@@ -76,7 +76,7 @@ $requestBuilder = new RequestBuilder();
 // Tabela cClassTrib (baixada da URL oficial e convertida para o formato da biblioteca)
 $repo = new FileCstClassTribRepository(__DIR__ . '/../storage/cClassTrib.json');
 
-// ─── 3. Request DTO ──────────────────────────────────────────────────────────
+// 3. Request DTO ──────────────────────────────────────────────────────────
 
 // 3a. IBS/CBS básico (obrigatório para contribuintes IBS/CBS)
 $ibscbs = new IbsCbsRequest(
@@ -215,7 +215,7 @@ $documentosAjuste = [
         xDoc: 'Recibo de materiais',
     ),
 ];
-// ─── 4. DPS Request completo ─────────────────────────────────────────────────
+// 4. DPS Request completo ─────────────────────────────────────────────────
 
 $request = new DpsRequest(
     tipoAmbiente: 1,
@@ -276,7 +276,7 @@ $request = new DpsRequest(
     substituicao: null,
 );
 
-// ─── 5. DPS Request COM obra ─────────────────────────────────────────────────
+// 5. DPS Request COM obra ─────────────────────────────────────────────────
 
 $requestComObra = new DpsRequest(
     tipoAmbiente: 1,
@@ -398,7 +398,6 @@ $requestCompleto = new DpsRequest(
         codigoNbs: '123456789',
         codigoTributacaoMunicipal: '123',
         codigoInternoContribuinte: 'INT001',
-        valorRecebido: 24300.00,
         comExterior: new ComExteriorRequest(
             modoPrestacao: 1,
             vinculoPrestador: 2,
@@ -450,7 +449,84 @@ $requestCompleto = new DpsRequest(
     ibscbs: $ibscbsAvancado,
 );
 
-// ─── 6. Executar ─────────────────────────────────────────────────────────────
+// 5.1 Importação de serviço, emitida pelo tomador (tpEmit = 2) ────────────
+// O prestador é estrangeiro: NIF (ou cNaoNIF), nome e endereço no exterior. O tomador é o emitente: só o CNPJ ou CPF
+// (e a IM, quando o CNC do município a exige), sem nome nem endereço. Com tpEmit 3 o intermediário ocupa o lugar do
+// tomador e o ISSQN é retido por ele (tpRetISSQN 3). A operação é tributável (tribISSQN 1) e o ISSQN é retido pelo
+// emitente (tpRetISSQN 2); comExt, NBS e docRef são obrigatórios.
+
+$requestImportacao = new DpsRequest(
+    tipoAmbiente: 2,
+    dataEmissao: '2026-06-15T10:00:00-03:00',
+    versaoAplicacao: '1.0.0',
+    serie: 1,
+    numero: 125,
+    dataCompetencia: '2026-06-15',
+    tipoEmissao: 2,
+    cMotivoEmisTI: 1, // 1 = importação de serviço, o único valor admitido (E0031)
+    codigoMunicipioEmissor: '3550308',
+    prestador: new PrestadorRequest(
+        documento: null,
+        isCnpj: null,
+        inscricaoMunicipal: null,
+        razaoSocial: 'Acme Software Inc',
+        telefone: null,
+        email: null,
+        logradouro: '350 Fifth Avenue',
+        numero: '34',
+        complemento: null,
+        bairro: 'Midtown',
+        codigoMunicipio: null,
+        uf: null,
+        cep: null,
+        regimeTributario: RegimeTributario::REGIME_NORMAL->value,
+        nif: 'US123456789',
+        codigoPais: 'US',
+        codigoPostalExterior: '10118',
+        nomeCidadeExterior: 'New York',
+        estadoProvinciaExterior: 'NY',
+    ),
+    indDest: '0',
+    tomador: new TomadorRequest(
+        documento: '11444777000161',
+        isCnpj: true,
+        razaoSocial: null,
+        telefone: null,
+        email: null,
+        logradouro: null,
+        numero: null,
+        complemento: null,
+        bairro: null,
+        codigoMunicipio: null,
+        uf: null,
+        cep: null,
+        inscricaoMunicipal: '123456',
+    ),
+    servico: new ServicoRequest(
+        discriminacao: 'Licença de software importada',
+        codigoTributacao: '010101',
+        codigoMunicipioPrestacao: '3550308',
+        valorServicos: 1000.00,
+        aliquotaIss: 5.0,
+        codigoNbs: '115022000',
+        tribISSQN: '1',
+        tpRetISSQN: '2',
+        totTribTipo: 'indTotTrib',
+        indTotTrib: '0',
+        comExterior: new ComExteriorRequest(
+            modoPrestacao: 1,
+            vinculoPrestador: 0,
+            codigoMoeda: '840',
+            mecanismoApoioPrestador: '01',
+            mecanismoApoioTomador: '01',
+            movimentacaoTemporaria: '1',
+            enviarMDIC: '0',
+        ),
+        infoCompl: new InfoComplRequest(docReferencia: 'Invoice 2026-001 da Acme Software Inc'),
+    ),
+);
+
+// 6. Executar ─────────────────────────────────────────────────────────────
 
 $service = new EmitirDpsService(
     apiConnector: $apiConnector,

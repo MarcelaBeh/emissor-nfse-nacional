@@ -67,10 +67,6 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
         // NT 009: finNFSe passou de IBSCBS para infDPS e é obrigatório mesmo sem o grupo IBSCBS.
         $this->addChild($infDpsNode, 'finNFSe', $entity->getFinNFSe()->value);
 
-        if ($entity->getChNFSeRej() !== null) {
-            $this->addChild($infDpsNode, 'chNFSeRej', $entity->getChNFSeRej()->getChave());
-        }
-
         $this->addChild($infDpsNode, 'cLocEmi', $entity->getCodigoMunicipioEmissor()->getCodigo());
 
         if ($entity->getSubstituicao() !== null) {
@@ -217,7 +213,8 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
             $this->addChild($node, 'IM', $pessoa->getInscricaoMunicipal(), false);
         }
 
-        $this->addChild($node, 'xNome', $pessoa->getRazaoSocial(), true);
+        // xNome é opcional (TCInfoPessoa/xNome, minOccurs=0): o emitente da DPS não o informa (RN E0225 e E0295).
+        $this->addChild($node, 'xNome', $pessoa->getRazaoSocial(), false);
 
         // <end> é opcional (TCInfoPessoa/end, minOccurs=0): omite quando não informado.
         if ($pessoa->getEndereco() !== null) {
@@ -446,9 +443,6 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
 
         $vServPrest = $this->dom->createElement('vServPrest');
         $valNode->appendChild($vServPrest);
-        if ($servico->getValorRecebido() !== null) {
-            $this->addChild($vServPrest, 'vReceb', number_format($servico->getValorRecebido(), 2, '.', ''), false);
-        }
         $this->addChild($vServPrest, 'vServ', number_format($servico->getValorServicos()->getValue(), 2, '.', ''), true);
 
         $descIncond = $servico->getDescontoIncondicionado();

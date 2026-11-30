@@ -11,7 +11,6 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAmbiente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\VersaoSchema;
 use MarcelaBeh\EmissorNfseNacional\Domain\Service\DpsIdService;
-use MarcelaBeh\EmissorNfseNacional\Domain\ValueObject\ChaveAcesso;
 use MarcelaBeh\EmissorNfseNacional\Domain\ValueObject\CodigoMunicipio;
 
 class Dps
@@ -37,7 +36,6 @@ class Dps
         private ?Substituicao $substituicao = null,
         private ?IbsCbsInfo $ibscbs = null,
         private ?MotivoEmissaoTI $cMotivoEmisTI = null,
-        private ?ChaveAcesso $chNFSeRej = null,
         private FinalidadeNfse $finNFSe = FinalidadeNfse::REGULAR,
     ) {
         $this->validate();
@@ -57,16 +55,23 @@ class Dps
             throw new \InvalidArgumentException('Série da DPS deve ser no máximo 89999 (TSSerieDPS)');
         }
 
-        if ($this->cMotivoEmisTI === null && $this->tipoEmissao !== TipoEmitente::PRESTADOR) {
-            throw new \InvalidArgumentException('cMotivoEmisTI é obrigatório quando o emitente é Tomador ou Intermediário');
+        // RN E0029 e E0031: o motivo só existe, e só pode ser a importação de serviço, quando o emitente
+        // não é o prestador.
+        if ($this->tipoEmissao === TipoEmitente::PRESTADOR && $this->cMotivoEmisTI !== null) {
+            throw new \InvalidArgumentException('cMotivoEmisTI não pode ser informado quando o emitente é o Prestador');
         }
 
-        if ($this->chNFSeRej !== null && $this->cMotivoEmisTI !== MotivoEmissaoTI::REJEICAO_NFSE_PRESTADOR) {
-            throw new \InvalidArgumentException('chNFSeRej só é permitido quando cMotivoEmisTI = 4 (rejeição de NFS-e do prestador)');
+        if ($this->tipoEmissao !== TipoEmitente::PRESTADOR && $this->cMotivoEmisTI !== MotivoEmissaoTI::IMPORTACAO_SERVICO) {
+            throw new \InvalidArgumentException('cMotivoEmisTI deve ser 1 (importação de serviço) quando o emitente é Tomador ou Intermediário');
         }
 
-        if ($this->chNFSeRej === null && $this->cMotivoEmisTI === MotivoEmissaoTI::REJEICAO_NFSE_PRESTADOR) {
-            throw new \InvalidArgumentException('chNFSeRej é obrigatório quando cMotivoEmisTI = 4 (rejeição de NFS-e do prestador)');
+        // O emitente que não é o prestador é identificado pelo próprio grupo (RN E1282 e E1285).
+        if ($this->tipoEmissao === TipoEmitente::TOMADOR && $this->tomador === null) {
+            throw new \InvalidArgumentException('O tomador deve ser informado quando é o emitente da DPS');
+        }
+
+        if ($this->tipoEmissao === TipoEmitente::INTERMEDIARIO && $this->intermediario === null) {
+            throw new \InvalidArgumentException('O intermediário deve ser informado quando é o emitente da DPS');
         }
     }
 
@@ -174,11 +179,6 @@ class Dps
     public function getCMotivoEmisTI(): ?MotivoEmissaoTI
     {
         return $this->cMotivoEmisTI;
-    }
-
-    public function getChNFSeRej(): ?ChaveAcesso
-    {
-        return $this->chNFSeRej;
     }
 
     public function getFinNFSe(): FinalidadeNfse

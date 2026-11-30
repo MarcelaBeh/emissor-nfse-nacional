@@ -231,6 +231,10 @@ class EmitirDpsService
             $request->prestador->bairro,
             $request->prestador->codigoMunicipio,
             $request->prestador->cep,
+            $request->prestador->codigoPais,
+            $request->prestador->codigoPostalExterior,
+            $request->prestador->nomeCidadeExterior,
+            $request->prestador->estadoProvinciaExterior,
         );
 
         $prestador = new Prestador(
@@ -364,7 +368,6 @@ class EmitirDpsService
             codigoPaisResultado: $request->servico->codigoPaisResultado,
             codigoTributacaoMunicipal: $request->servico->codigoTributacaoMunicipal,
             codigoInternoContribuinte: $request->servico->codigoInternoContribuinte,
-            valorRecebido: $request->servico->valorRecebido,
             comExterior: $this->criarComExterior($request->servico->comExterior),
             atvEvento: $this->criarAtvEvento($request->servico->atvEvento),
             infoCompl: $this->criarInfoCompl($request->servico->infoCompl),
@@ -508,7 +511,6 @@ class EmitirDpsService
             substituicao: $substituicao,
             ibscbs: $ibscbs,
             cMotivoEmisTI: $request->cMotivoEmisTI !== null ? MotivoEmissaoTI::from($request->cMotivoEmisTI) : null,
-            chNFSeRej: $request->chNFSeRej !== null ? new ChaveAcesso($request->chNFSeRej) : null,
             finNFSe: FinalidadeNfse::from($request->finNFSe),
         );
     }

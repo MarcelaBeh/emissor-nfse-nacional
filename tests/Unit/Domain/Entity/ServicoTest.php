@@ -229,7 +229,6 @@ final class ServicoTest extends TestCase
             codigoPaisPrestacao: '01058',
             codigoTributacaoMunicipal: '3550308',
             codigoInternoContribuinte: 'contrib123',
-            valorRecebido: 950.0,
             tipoImunidade: 1,
             totTribTipo: 'SN',
             pTotTribFed: 4.0,
@@ -245,7 +244,6 @@ final class ServicoTest extends TestCase
         $this->assertSame('01058', $servico->getCodigoPaisPrestacao());
         $this->assertSame('3550308', $servico->getCodigoTributacaoMunicipal());
         $this->assertSame('contrib123', $servico->getCodigoInternoContribuinte());
-        $this->assertSame(950.0, $servico->getValorRecebido());
         $this->assertSame(1, $servico->getTipoImunidade());
         $this->assertSame('SN', $servico->getTotTribTipo());
         $this->assertSame(4.0, $servico->getPTotTribFed());

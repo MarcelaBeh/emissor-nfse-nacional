@@ -722,30 +722,6 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
         $this->assertXmlContains($xml, 'INT001');
     }
 
-    public function test_build_xml_with_valor_recebido(): void
-    {
-        $servico = new Servico(
-            discriminacao: 'test',
-            codigoTributacao: '010101',
-            localPrestacao: new CodigoMunicipio('3550308'),
-            valorServicos: new Money(1000.00),
-            descontoIncondicionado: new Money(0),
-            descontoCondicionado: new Money(0),
-            aliquotaIss: 5.0,
-            totTribTipo: 'indTotTrib',
-            indTotTrib: '0',
-            codigoNbs: '12345678',
-            valorRecebido: 800.00,
-        );
-        $dps = $this->createDpsWithIbscbs(servico: $servico);
-        $dps->gerarIdDps();
-
-        $xml = $this->builder->build($dps);
-
-        $this->assertXmlContains($xml, 'vReceb');
-        $this->assertXmlContains($xml, '800.00');
-    }
-
     public function test_build_xml_with_com_exterior(): void
     {
         $comExterior = new ComExterior(
@@ -1392,7 +1368,6 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
         ?Intermediario $intermediario = null,
         ?Substituicao $substituicao = null,
         ?MotivoEmissaoTI $cMotivoEmisTI = null,
-        ?ChaveAcesso $chNFSeRej = null,
         IndicadorDestinacao $indDest = IndicadorDestinacao::TOMADOR,
         ?IbsCbsDest $dest = null,
     ): Dps {
@@ -1449,7 +1424,6 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
             intermediario: $intermediario,
             substituicao: $substituicao,
             cMotivoEmisTI: $cMotivoEmisTI,
-            chNFSeRej: $chNFSeRej,
         );
     }
 

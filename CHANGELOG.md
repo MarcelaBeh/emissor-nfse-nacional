@@ -39,12 +39,21 @@ produção deve permanecer na linha 2.x até a virada.
 - Validações locais da release 2: `atvEvento` obrigatório no item 12 e no subitem 17.10 e proibido nos demais, salvo
   99.01.01 (E0390 e E0392); `nDUIMP` e `nDUE` conforme `movTempBens` (E0352, E0354 e E0356); grupo `imovel` conforme o
   `cIndOp` (E0928 e E0932); `cIndOp` restrito em águas marítimas (E0915).
+- Emissão pelo tomador ou pelo intermediário (importação de serviço, `tipoEmissao` 2 e 3), provada na produção restrita.
+  `PrestadorRequest` aceita NIF e endereço no exterior (`codigoPais`, `codigoPostalExterior`, `nomeCidadeExterior`,
+  `estadoProvinciaExterior`) e `codigoMunicipio` opcional; `TomadorRequest` e `IntermediarioRequest` aceitam `razaoSocial`
+  nulo, porque o emitente não informa nome nem endereço. Regras E0029, E0031, E0086, E0109, E0112, E0114, E0122, E0124,
+  E0129, E0142, E0179, E0222, E0224, E0225, E0236, E0280, E0284, E0291, E0295, E0320, E0331, E0531, E0650 e E0652.
 
 ### Corrigido
+- O `Id` da DPS e a conferência da chave substituída (E0042) usam a inscrição federal do emitente (prestador, tomador ou
+  intermediário), e não sempre a do prestador.
 - `vAjusteBC`: os tipos 101, 103, 104 e 199 exigem documento fiscal, não `docOutro` (E0479), e `docFiscalOutro` só vale
   para documentos anteriores a 2026 (E0476).
 
 ### Removido
+- `ServicoRequest::$valorRecebido` (`vReceb`), que a SEFIN recusa em qualquer emissão (E0424), e `DpsRequest::$chNFSeRej`,
+  que a E0034 proíbe.
 - `DocDedRed`, `IbsCbsReeRepRes`, `IbsCbsDocumentoReeRepRes` e `TipoReembolsoRepasseRessarcimento`, com os DTOs de request:
   substituídos por `vAjusteBC`. Os tipos de ajuste 1, 3 e 4 foram extintos pela NT.
 - `Dps::gerarChaveAcesso()` e `getChaveAcesso()` (use `gerarIdDps()` e `getIdDps()`) e `Presentation\Factory\DpsFactory`,
@@ -59,6 +68,8 @@ produção deve permanecer na linha 2.x até a virada.
 - Mova `finNFSe`, `indDest` e `dest` de `IbsCbsRequest` para `DpsRequest`.
 - Em `comExterior`, troque os campos renomeados e revise os valores 3 e 4 de `modoPrestacao`. Informe `nDUIMP` quando
   `movTempBens` for 2 e `nDUE` quando for 3; com `movTempBens` 1, nenhum dos dois.
+- Retire `valorRecebido` e `chNFSeRej`. O prestador emitente (`tipoEmissao` 1) só se identifica por CNPJ ou CPF (E0112 e
+  E0114); a importação de serviço usa `tipoEmissao` 2 ou 3 com `cMotivoEmisTI` 1.
 - Informe `atvEvento` nos serviços do item 12 e do subitem 17.10 e retire-o dos demais (exceto 99.01.01).
 - Reescreva `imovel`: `cMun` é obrigatório; `inscImobFisc`, `cCIB` e o endereço passam para cada unidade.
 - CNPJ alfanumérico no request: maiúsculas e sem máscara.

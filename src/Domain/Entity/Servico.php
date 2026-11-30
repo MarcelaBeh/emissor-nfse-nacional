@@ -37,7 +37,6 @@ class Servico
         private ?string $codigoPaisResultado = null,
         private ?string $codigoTributacaoMunicipal = null,
         private ?string $codigoInternoContribuinte = null,
-        private ?float $valorRecebido = null,
         private ?ComExterior $comExterior = null,
         private ?AtvEvento $atvEvento = null,
         private ?InfoCompl $infoCompl = null,
@@ -252,11 +251,6 @@ class Servico
     public function getCodigoInternoContribuinte(): ?string
     {
         return $this->codigoInternoContribuinte;
-    }
-
-    public function getValorRecebido(): ?float
-    {
-        return $this->valorRecebido;
     }
 
     public function getComExterior(): ?ComExterior
