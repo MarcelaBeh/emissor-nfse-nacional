@@ -12,6 +12,14 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ### Adicionado
 - Tabela oficial de `cIndOp` (Anexo VII v1.03.00 da NT 009, `storage/cIndOp.json`) com o `IndicadorOperacaoRepository`. O
   `DpsValidator` recusa o `cIndOp` que não consta da tabela ou que não vale em NFS-e, antes do envio.
+- Grupo `condominios` (NT 009 v1.01, item 2.15, subitem 99.05): `IbsCbsRequest::$condominios` com cobranças, detalhamentos e
+  descontos. O validador confere a estrutura e os domínios do XSD, a correlação entre `tpCobranca` e `tpDetCobranca`, as
+  descrições condicionais, `vServ` igual à soma dos `vCobranca` e `vDescIncond` e `vDescCond` iguais às somas dos descontos
+  de cada tipo, e exige o grupo `imovel`.
+
+### Corrigido
+- Validação de resposta do IBS/CBS: o código de "vDifCBS não deve ser informado" é E1570 (era E1579) e saiu a checagem
+  "vDifMun deve ser informado", que o Anexo I não traz.
 
 ## [v3.0.0-rc.1] - 2026-11-30
 

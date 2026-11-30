@@ -10,7 +10,11 @@ date_default_timezone_set('America/Manaus');
 require __DIR__ . '/../vendor/autoload.php';
 
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\DpsRequest;
+use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsCobrancaCondominioRequest;
+use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsCondominioRequest;
+use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsDescontoCondominioRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsDestRequest;
+use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsDetCobrancaCondominioRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsDiferimentoRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsAjusteBCLocImoveisRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsBemMovelRequest;
@@ -524,6 +528,95 @@ $requestImportacao = new DpsRequest(
             enviarMDIC: '0',
         ),
         infoCompl: new InfoComplRequest(docReferencia: 'Invoice 2026-001 da Acme Software Inc'),
+    ),
+);
+
+// 5.2 Operações de condomínios (subitem 99.05, NT 009 v1.01, item 2.15) ─────
+// O grupo condominios só vale para o 99.05, que também exige o grupo imovel. vServ é a soma dos vCobranca (200,00 + 100,00),
+// e vDescIncond e vDescCond são as somas dos vDesconto de cada tipo (1 incondicionado, 2 condicionado). Com gDetCobranca,
+// vCobranca é a soma dos vDetCobranca, e tpDetCobranca precisa ter relação com tpCobranca (01 admite 001 a 006, 018, 035,
+// 036 e 999). xTpCobranca só com tpCobranca 99 e xTpDetCobranca só com tpDetCobranca 999. NBS, cIndOp e cClassTrib abaixo
+// são os do 99.05.01 no Anexo VIII v1.02.00.
+
+$requestCondominio = new DpsRequest(
+    tipoAmbiente: 2,
+    dataEmissao: '2026-06-15T10:00:00-03:00',
+    versaoAplicacao: '1.0.0',
+    serie: 1,
+    numero: 126,
+    dataCompetencia: '2026-06-15',
+    tipoEmissao: 1,
+    codigoMunicipioEmissor: '3550308',
+    prestador: new PrestadorRequest(
+        documento: '11444777000161',
+        isCnpj: true,
+        inscricaoMunicipal: '123456',
+        razaoSocial: 'Condomínio Edifício Exemplo',
+        telefone: null,
+        email: null,
+        logradouro: 'Rua A',
+        numero: '100',
+        complemento: null,
+        bairro: 'Centro',
+        codigoMunicipio: '3550308',
+        uf: 'SP',
+        cep: '01001001',
+        regimeTributario: RegimeTributario::REGIME_NORMAL->value,
+    ),
+    indDest: '0',
+    tomador: new TomadorRequest(
+        documento: '33444555000181',
+        isCnpj: true,
+        razaoSocial: 'Condômino Exemplo Ltda',
+        telefone: null,
+        email: null,
+        logradouro: 'Rua B',
+        numero: '200',
+        complemento: null,
+        bairro: 'Centro',
+        codigoMunicipio: '3550308',
+        uf: 'SP',
+        cep: '02002002',
+    ),
+    servico: new ServicoRequest(
+        discriminacao: 'Taxas condominiais do mês de junho',
+        codigoTributacao: '990501',
+        codigoMunicipioPrestacao: '3550308',
+        valorServicos: 300.00,
+        descontoIncondicionado: 10.00,
+        descontoCondicionado: 5.00,
+        codigoNbs: '110019000',
+        tribISSQN: '4',
+        tpRetISSQN: '1',
+        totTribTipo: 'indTotTrib',
+        indTotTrib: '0',
+    ),
+    ibscbs: new IbsCbsRequest(
+        cst: '200',
+        cClassTrib: '200046',
+        cIndOp: '020201',
+        imovel: new IbsCbsImovelRequest(
+            cMun: '3550308',
+            unidades: [new IbsCbsUnidadeImobiliariaRequest(cCIB: 'AB12CD34')],
+        ),
+        condominios: new IbsCbsCondominioRequest(
+            dVencOrig: '2026-06-25',
+            cobrancas: [
+                new IbsCbsCobrancaCondominioRequest(
+                    tpCobranca: '01', // condomínio ordinário
+                    vCobranca: '200.00',
+                    detalhes: [
+                        new IbsCbsDetCobrancaCondominioRequest('001', '120.00'), // cond. comum CRD
+                        new IbsCbsDetCobrancaCondominioRequest('002', '80.00'), // cond. comum M2
+                    ],
+                ),
+                new IbsCbsCobrancaCondominioRequest(tpCobranca: '04', vCobranca: '100.00'), // impostos e taxas
+            ],
+            descontos: [
+                new IbsCbsDescontoCondominioRequest('1', '10.00', 'Desconto por pontualidade'),
+                new IbsCbsDescontoCondominioRequest('2', '5.00', 'Desconto por pagamento antecipado'),
+            ],
+        ),
     ),
 );
 

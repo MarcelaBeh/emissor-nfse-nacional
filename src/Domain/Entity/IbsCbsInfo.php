@@ -48,6 +48,7 @@ class IbsCbsInfo
         private ?IbsCbsImovel $imovel = null,
         private ?array $bensMoveis = null,
         private ?bool $informarGrupoTributacao = null,
+        private ?IbsCbsCondominio $condominios = null,
     ) {
         if ($bensMoveis !== null && count($bensMoveis) > self::MAX_BENS_MOVEIS) {
             throw new \InvalidArgumentException(
@@ -142,5 +143,11 @@ class IbsCbsInfo
     public function getBensMoveis(): ?array
     {
         return $this->bensMoveis;
+    }
+
+    /** Operações de condomínios (subitem 99.05, NT 009 v1.01, item 2.15). */
+    public function getCondominios(): ?IbsCbsCondominio
+    {
+        return $this->condominios;
     }
 }

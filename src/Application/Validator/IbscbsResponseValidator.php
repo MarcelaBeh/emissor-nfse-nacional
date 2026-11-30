@@ -164,8 +164,9 @@ final class IbscbsResponseValidator
 
     /**
      * E1565/E1566: vDifUF não/deve ser informado conforme pDifUF
-     * E1569/E1570: vDifMun não/deve ser informado conforme pDifMun
-     * E1579/E1580: vDifCBS não/deve ser informado conforme pDifCBS
+     * E1569: vDifMun não deve ser informado sem pDifMun (o Anexo I não tem a regra inversa para o IBS municipal; a E1571
+     *        compara o valor com o da calculadora)
+     * E1570/E1580: vDifCBS não/deve ser informado conforme pDifCBS
      *
      * @param array<string, mixed> $ibsData
      * @param array<string, mixed> $nfseIbscbs
@@ -206,11 +207,8 @@ final class IbscbsResponseValidator
         if (!$hasPDifMun && $hasVDifMun) {
             $this->addError('E1569: vDifMun não deve ser informado quando pDifMun não foi informado na DPS');
         }
-        if ($hasPDifMun && !$hasVDifMun) {
-            $this->addError('E1570: vDifMun deve ser informado quando pDifMun foi informado na DPS');
-        }
         if (!$hasPDifCBS && $hasVDifCBS) {
-            $this->addError('E1579: vDifCBS não deve ser informado quando pDifCBS não foi informado na DPS');
+            $this->addError('E1570: vDifCBS não deve ser informado quando pDifCBS não foi informado na DPS');
         }
         if ($hasPDifCBS && !$hasVDifCBS) {
             $this->addError('E1580: vDifCBS deve ser informado quando pDifCBS foi informado na DPS');

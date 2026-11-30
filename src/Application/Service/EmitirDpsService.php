@@ -15,7 +15,11 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Dps;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Endereco;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsAjusteBCLocImoveis;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsBemMovel;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsCobrancaCondominio;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsCondominio;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsDescontoCondominio;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsDest;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsDetCobrancaCondominio;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsDiferimento;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsEnderecoImovel;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsFornecedor;
@@ -37,6 +41,9 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Enum\MotivoEmissaoTI;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAjusteBC;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAjusteBCLocImoveis;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAmbiente;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoCobrancaCondominio;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoDescontoCondominio;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoDetalheCobrancaCondominio;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEnteGovernamental;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoOperacao;
@@ -490,6 +497,7 @@ class EmitirDpsService
                 imovel: $imovel,
                 bensMoveis: $bensMoveis,
                 informarGrupoTributacao: $req->informarGIBSCBS,
+                condominios: $this->criarCondominios($req->condominios),
             );
         }
 
@@ -512,6 +520,41 @@ class EmitirDpsService
             ibscbs: $ibscbs,
             cMotivoEmisTI: $request->cMotivoEmisTI !== null ? MotivoEmissaoTI::from($request->cMotivoEmisTI) : null,
             finNFSe: FinalidadeNfse::from($request->finNFSe),
+        );
+    }
+
+    private function criarCondominios(?\MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsCondominioRequest $req): ?IbsCbsCondominio
+    {
+        if ($req === null) {
+            return null;
+        }
+
+        return new IbsCbsCondominio(
+            dVencOrig: new \DateTimeImmutable($req->dVencOrig),
+            cobrancas: array_map(
+                fn ($c) => new IbsCbsCobrancaCondominio(
+                    tpCobranca: TipoCobrancaCondominio::from($c->tpCobranca),
+                    vCobranca: $c->vCobranca,
+                    xTpCobranca: $c->xTpCobranca,
+                    detalhes: array_map(
+                        fn ($d) => new IbsCbsDetCobrancaCondominio(
+                            tpDetCobranca: TipoDetalheCobrancaCondominio::from($d->tpDetCobranca),
+                            vDetCobranca: $d->vDetCobranca,
+                            xTpDetCobranca: $d->xTpDetCobranca,
+                        ),
+                        $c->detalhes,
+                    ),
+                ),
+                $req->cobrancas,
+            ),
+            descontos: array_map(
+                fn ($d) => new IbsCbsDescontoCondominio(
+                    tpDesconto: TipoDescontoCondominio::from($d->tpDesconto),
+                    vDesconto: $d->vDesconto,
+                    xTpDesconto: $d->xTpDesconto,
+                ),
+                $req->descontos,
+            ),
         );
     }
 

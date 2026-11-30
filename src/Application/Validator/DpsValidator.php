@@ -16,6 +16,8 @@ use MarcelaBeh\EmissorNfseNacional\Application\Exception\ValidationException;
 use MarcelaBeh\EmissorNfseNacional\Domain\Contract\CstClassTribRepository;
 use MarcelaBeh\EmissorNfseNacional\Domain\Contract\IndicadorOperacaoRepository;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\DocAjusteBC;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsCobrancaCondominio;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsCondominio;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsImovel;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsInfo;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\CausaNaoNif;
@@ -35,6 +37,9 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAjusteBC;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAjusteBCLocImoveis;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAmbiente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoChaveDocumentoFiscal;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoCobrancaCondominio;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoDescontoCondominio;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoDetalheCobrancaCondominio;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEnteGovernamental;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoOperacao;
@@ -1644,6 +1649,7 @@ class DpsValidator
 
         $this->validateIbsCbsImovel($request, $errors);
         $this->validateIbsCbsBensMoveis($request, $errors);
+        $this->validateIbsCbsCondominios($request, $errors);
         $this->validateIbsCbsRefNFSe($req, $errors);
         $this->validateIbsCbsDiferimento($req, $errors);
         $this->validateIbsCbsTribRegular($req, $errors);
@@ -1808,10 +1814,14 @@ class DpsValidator
         $exigeUnidade = in_array($req->cIndOp, ['020101', '020201', '020301'], true);
         $ehObra = in_array($s->codigoTributacao, self::CTRIB_NAC_OBRA, true);
         $cIndOpImovel = in_array($req->cIndOp, self::CIND_OP_IMOVEL, true);
+        $ehCondominio = str_starts_with($s->codigoTributacao, '9905');
 
         if ($im === null) {
             if ($ehLocacao) {
                 $errors[] = 'E0937: o grupo imovel/gLocacao deve ser informado para o subitem 99.03 do código de tributação nacional';
+            }
+            if ($ehCondominio) {
+                $errors[] = 'o grupo imovel deve ser informado para o subitem 99.05 do código de tributação nacional (NT 009, item 2.15)';
             }
             if (!$ehObra && in_array($req->cIndOp, self::CIND_OP_IMOVEL_EXIGE_GRUPO, true)) {
                 $errors[] = 'E0932: o grupo imovel é obrigatório quando o cIndOp se refere a operações com imóveis';
@@ -1823,7 +1833,8 @@ class DpsValidator
             return;
         }
 
-        if (!$ehObra && $req->cIndOp !== null && $req->cIndOp !== '' && !$cIndOpImovel) {
+        // O 99.05 exige o grupo imovel (NT 009, item 2.15), então não se aplica a ele a E0928.
+        if (!$ehObra && !$ehCondominio && $req->cIndOp !== null && $req->cIndOp !== '' && !$cIndOpImovel) {
             $errors[] = 'E0928: o grupo imovel não é permitido quando o cIndOp não se refere a operações com imóveis';
         }
 
@@ -2006,6 +2017,212 @@ class DpsValidator
                 $errors[] = "{$apfx}: E0966: vAjusteBCLocImoveis deve ser menor ou igual a vTotOper";
             }
         }
+    }
+
+    /**
+     * Grupo IBSCBS/condominios (NT 009 v1.01, item 2.15). A estrutura, os domínios e as cardinalidades vêm do XSD; a
+     * correlação entre tpCobranca e tpDetCobranca e as condições de xTpCobranca e xTpDetCobranca vêm da documentação do
+     * XSD; as fórmulas de vServ, vDescIncond e vDescCond vêm da NT; as demais regras são do Anexo VI v1.04.01.
+     *
+     * @param array<string> $errors
+     */
+    private function validateIbsCbsCondominios(DpsRequest $request, array &$errors): void
+    {
+        $s = $request->servico;
+        $cond = $request->ibscbs?->condominios;
+        $ehCondominio = str_starts_with($s->codigoTributacao, '9905');
+
+        if ($cond === null) {
+            if ($ehCondominio) {
+                $errors[] = 'o grupo condominios deve ser informado para o subitem 99.05 do código de tributação nacional (Anexo VI)';
+            }
+
+            return;
+        }
+
+        if (!$ehCondominio) {
+            $errors[] = 'o grupo condominios só pode ser informado para o subitem 99.05 do código de tributação nacional (XSD e Anexo VI)';
+        }
+
+        $data = preg_match('/^\d{4}-\d{2}-\d{2}$/', $cond->dVencOrig) === 1
+            ? \DateTimeImmutable::createFromFormat('!Y-m-d', $cond->dVencOrig)
+            : false;
+        if ($data === false || $data->format('Y-m-d') !== $cond->dVencOrig) {
+            $errors[] = 'dVencOrig do grupo condominios deve ser uma data válida no formato AAAA-MM-DD (TSData)';
+        }
+
+        if ($cond->cobrancas === [] || count($cond->cobrancas) > IbsCbsCondominio::MAX_COBRANCAS) {
+            $errors[] = 'gCobranca deve ter de 1 a ' . IbsCbsCondominio::MAX_COBRANCAS . ' ocorrências';
+        }
+        if (count($cond->descontos) > IbsCbsCondominio::MAX_DESCONTOS) {
+            $errors[] = 'gDesconto aceita no máximo ' . IbsCbsCondominio::MAX_DESCONTOS . ' ocorrências';
+        }
+
+        $somaCobrancas = 0;
+        $somaValida = $cond->cobrancas !== [];
+        $tiposVistos = [];
+
+        foreach ($cond->cobrancas as $i => $c) {
+            $rotulo = 'gCobranca #' . $i;
+            $tipo = TipoCobrancaCondominio::tryFrom($c->tpCobranca);
+
+            if ($tipo === null) {
+                $errors[] = "tpCobranca inválido em {$rotulo} (TSRTCTpCobranca)";
+            } elseif ($tipo !== TipoCobrancaCondominio::OUTRA_COBRANCA) {
+                if (isset($tiposVistos[$tipo->value])) {
+                    $errors[] = "tpCobranca {$tipo->value} já informado: só o tipo 99 (Outra Cobrança) pode se repetir ({$rotulo})";
+                }
+                $tiposVistos[$tipo->value] = true;
+            }
+
+            $this->validateDescricaoCondicional(
+                $c->xTpCobranca,
+                $tipo === TipoCobrancaCondominio::OUTRA_COBRANCA,
+                "xTpCobranca de {$rotulo}",
+                'tpCobranca = 99 (Outra Cobrança)',
+                $errors,
+            );
+
+            $cobrancaValida = self::isDec15V2($c->vCobranca);
+            if (!$cobrancaValida) {
+                $errors[] = "vCobranca de {$rotulo} deve seguir o padrão decimal de 2 casas (TSDec15V2)";
+                $somaValida = false;
+            } else {
+                $somaCobrancas += self::centavos($c->vCobranca);
+            }
+
+            if (count($c->detalhes) > IbsCbsCobrancaCondominio::MAX_DETALHES) {
+                $errors[] = "gDetCobranca de {$rotulo} aceita no máximo " . IbsCbsCobrancaCondominio::MAX_DETALHES . ' ocorrências';
+            }
+
+            $somaDetalhes = 0;
+            $detalhesValidos = $c->detalhes !== [];
+            foreach ($c->detalhes as $j => $d) {
+                $rotuloDet = "{$rotulo}/gDetCobranca #{$j}";
+                $tipoDet = TipoDetalheCobrancaCondominio::tryFrom($d->tpDetCobranca);
+
+                if ($tipoDet === null) {
+                    $errors[] = "tpDetCobranca inválido em {$rotuloDet} (TSRTCTpDetCobranca)";
+                } elseif ($tipo !== null) {
+                    $admitidos = $tipo->detalhamentosAdmitidos();
+                    if ($admitidos !== null && !in_array($tipoDet->value, $admitidos, true)) {
+                        $errors[] = "tpDetCobranca {$tipoDet->value} em {$rotuloDet} não tem relação com tpCobranca {$tipo->value}";
+                    }
+                }
+
+                $this->validateDescricaoCondicional(
+                    $d->xTpDetCobranca,
+                    $tipoDet === TipoDetalheCobrancaCondominio::OUTRO,
+                    "xTpDetCobranca de {$rotuloDet}",
+                    'tpDetCobranca = 999 (Outro)',
+                    $errors,
+                );
+
+                if (!self::isDec15V2($d->vDetCobranca)) {
+                    $errors[] = "vDetCobranca de {$rotuloDet} deve seguir o padrão decimal de 2 casas (TSDec15V2)";
+                    $detalhesValidos = false;
+                } else {
+                    $somaDetalhes += self::centavos($d->vDetCobranca);
+                }
+            }
+
+            if ($cobrancaValida && $detalhesValidos && $somaDetalhes !== self::centavos($c->vCobranca)) {
+                $errors[] = sprintf(
+                    'vCobranca de %s deve ser igual à soma dos vDetCobranca (esperado %.2f, informado %s)',
+                    $rotulo,
+                    $somaDetalhes / 100,
+                    $c->vCobranca
+                );
+            }
+        }
+
+        $somaDescontos = [TipoDescontoCondominio::INCONDICIONADO->value => 0, TipoDescontoCondominio::CONDICIONADO->value => 0];
+        $descontosValidos = true;
+        foreach ($cond->descontos as $i => $d) {
+            $rotulo = 'gDesconto #' . $i;
+            $tipoDesc = TipoDescontoCondominio::tryFrom($d->tpDesconto);
+            if ($tipoDesc === null) {
+                $errors[] = "tpDesconto inválido em {$rotulo} (TSRTCTpDesconto)";
+                $descontosValidos = false;
+            }
+            if (!self::isDec15V2($d->vDesconto)) {
+                $errors[] = "vDesconto de {$rotulo} deve seguir o padrão decimal de 2 casas (TSDec15V2)";
+                $descontosValidos = false;
+            } elseif ($tipoDesc !== null) {
+                $somaDescontos[$tipoDesc->value] += self::centavos($d->vDesconto);
+            }
+            if (trim($d->xTpDesconto) === '' || mb_strlen($d->xTpDesconto, 'UTF-8') > 150) {
+                $errors[] = "xTpDesconto de {$rotulo} é obrigatório e deve ter de 1 a 150 caracteres (TSDesc150)";
+            }
+        }
+
+        // vServ, vDescIncond e vDescCond derivam das cobranças e dos descontos (NT 009, item 2.15).
+        if ($somaValida) {
+            $this->validateValorDerivadoCondominio('vServ', $s->valorServicos, $somaCobrancas, 'soma dos vCobranca', $errors);
+        }
+        if ($descontosValidos) {
+            $this->validateValorDerivadoCondominio(
+                'vDescIncond',
+                $s->descontoIncondicionado ?? 0.0,
+                $somaDescontos[TipoDescontoCondominio::INCONDICIONADO->value],
+                'soma dos vDesconto do tipo 1 (incondicionado)',
+                $errors,
+            );
+            $this->validateValorDerivadoCondominio(
+                'vDescCond',
+                $s->descontoCondicionado ?? 0.0,
+                $somaDescontos[TipoDescontoCondominio::CONDICIONADO->value],
+                'soma dos vDesconto do tipo 2 (condicionado)',
+                $errors,
+            );
+        }
+    }
+
+    /**
+     * xTpCobranca e xTpDetCobranca só são informados quando o tipo é "outro" (99 e 999), e então são obrigatórios
+     * (TSDesc150: 1 a 150 caracteres).
+     *
+     * @param array<string> $errors
+     */
+    private function validateDescricaoCondicional(?string $descricao, bool $obrigatoria, string $campo, string $condicao, array &$errors): void
+    {
+        $informada = $descricao !== null && $descricao !== '';
+
+        if ($obrigatoria && !$informada) {
+            $errors[] = "{$campo} deve ser informado quando {$condicao}";
+        } elseif (!$obrigatoria && $informada) {
+            $errors[] = "{$campo} só pode ser informado quando {$condicao}";
+        }
+
+        if ($informada && mb_strlen($descricao, 'UTF-8') > 150) {
+            $errors[] = "{$campo} deve ter no máximo 150 caracteres (TSDesc150)";
+        }
+    }
+
+    /**
+     * Compara um valor informado na DPS com o derivado das cobranças ou dos descontos do condomínio, em centavos.
+     *
+     * @param array<string> $errors
+     */
+    private function validateValorDerivadoCondominio(string $campo, float $informado, int $esperadoCentavos, string $origem, array &$errors): void
+    {
+        if ((int) round($informado * 100) !== $esperadoCentavos) {
+            $errors[] = sprintf(
+                '%s deve ser igual à %s para o subitem 99.05 (esperado %.2f, informado %.2f)',
+                $campo,
+                $origem,
+                $esperadoCentavos / 100,
+                $informado
+            );
+        }
+    }
+
+    /** Converte um valor já conferido por isDec15V2 em centavos inteiros, sem passar por ponto flutuante. */
+    private static function centavos(string $valor): int
+    {
+        [$inteiro, $fracao] = array_pad(explode('.', $valor, 2), 2, '00');
+
+        return (int) ($inteiro . $fracao);
     }
 
     /** @param array<string> $errors */
