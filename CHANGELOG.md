@@ -26,6 +26,9 @@ produção deve permanecer na linha 2.x até a virada.
 - `comExt`: sai `valorServicoMoeda`; entram `numeroFatura`, `valorFatura` e `numeroContratoCambio`; `nDI` e `nRE` viram
   `numeroDeclaracaoUnicaImportacao` (15 posições) e `numeroDeclaracaoUnicaExportacao` (14). Em `ModoPrestacao`, os valores
   3 e 4 mudaram de significado (3 é movimento temporário de pessoas físicas, 4 é consumo no exterior) e entrou o 5.
+- Tabela `cClassTrib` atualizada para o IT 2025.002 v1.71 (173 classificações): entram `000006`, `200055` e `200056`;
+  `410028` e `410034` deixam de valer em NFS-e. O `gIBSCBS` é omitido em todos os CSTs com `ind_gIBSCBS` igual a 0
+  (400, 410, 620, 800, 810, 811 e 820), não só nos três que a NT cita.
 
 ### Adicionado
 - `vAjusteBC` (`ServicoRequest::$documentosAjusteBc`, enum `TipoAjusteBC`), operações com imóveis (`IbsCbsImovelRequest`

@@ -162,10 +162,40 @@ final class IbsCbsInfoTest extends TestCase
         $this->assertFalse($this->info(cst: $cst, cIndOp: null)->temGrupoTributacao());
     }
 
-    /** @return array<string, array{string}> */
+    /**
+     * CSTs com ind_gIBSCBS = 0 na Tabela CST do IT 2025.002 v1.71.
+     *
+     * @return array<string, array{string}>
+     */
     public static function cstSemGrupo(): array
     {
-        return ['isencao' => ['400'], 'imunidade' => ['410'], 'documento especifico' => ['820']];
+        return [
+            'isencao' => ['400'],
+            'imunidade' => ['410'],
+            'monofasica' => ['620'],
+            'transferencia de credito' => ['800'],
+            'ajuste de IBS na ZFM' => ['810'],
+            'ajustes' => ['811'],
+            'documento especifico' => ['820'],
+        ];
+    }
+
+    #[DataProvider('cstComGrupo')]
+    public function test_cst_com_grupo_de_tributacao(string $cst): void
+    {
+        $this->assertTrue($this->info(cst: $cst)->temGrupoTributacao());
+    }
+
+    /**
+     * CSTs com ind_gIBSCBS = 1 na Tabela CST do IT 2025.002 v1.71.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function cstComGrupo(): array
+    {
+        $csts = ['000', '010', '011', '200', '220', '221', '222', '510', '515', '550', '830'];
+
+        return array_combine($csts, array_map(static fn (string $c): array => [$c], $csts));
     }
 
     public function test_informar_grupo_true_forca_o_grupo_mesmo_em_cst_da_lista(): void

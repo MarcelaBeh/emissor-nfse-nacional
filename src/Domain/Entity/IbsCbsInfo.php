@@ -16,15 +16,15 @@ use MarcelaBeh\EmissorNfseNacional\Domain\ValueObject\CodigoSituacaoTributaria;
 class IbsCbsInfo
 {
     /**
-     * CSTs para os quais o indicador `ind_gIBSCBS` é 0 (não há detalhamento de tributação IBS/CBS),
-     * conforme a NT 009 v1.01, item 2.16: 400 (isenção), 410 (imunidade/não incidência) e
-     * 820 (tributação em documento específico).
+     * CSTs para os quais o indicador `ind_gIBSCBS` é 0 (não há detalhamento de tributação IBS/CBS), conforme a
+     * Tabela CST do Informe Técnico 2025.002 v1.71 (30/10/2026), que a NT 009 v1.01 (item 2.16) manda consultar:
+     * 400 (isenção), 410 (imunidade e não incidência), 620 (monofásica), 800 (transferência de crédito),
+     * 810 (ajuste de IBS na ZFM), 811 (ajustes) e 820 (tributação em documento específico). A NT cita 400, 410 e
+     * 820 só como exemplo. Os demais CSTs da tabela têm `ind_gIBSCBS` igual a 1.
      *
-     * A lista é a que a NT cita nominalmente; o indicador completo vem da Tabela CST/cClassTrib
-     * (calculadora IBS/CBS). Para um CST fora desta lista, o chamador pode forçar a decisão com
-     * `$informarGrupoTributacao`.
+     * O chamador ainda pode forçar a decisão com `$informarGrupoTributacao`.
      */
-    public const CST_SEM_GRUPO_TRIBUTACAO = ['400', '410', '820'];
+    public const CST_SEM_GRUPO_TRIBUTACAO = ['400', '410', '620', '800', '810', '811', '820'];
 
     public const MAX_BENS_MOVEIS = 1000;
 

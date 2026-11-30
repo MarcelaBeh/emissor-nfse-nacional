@@ -314,7 +314,13 @@ final class DpsXsdValidationTest extends TestCase
     /** @return array<string, array{string}> */
     public static function cstSemTributacao(): array
     {
-        return ['isencao' => ['400'], 'imunidade' => ['410'], 'documento especifico' => ['820']];
+        return [
+            'isencao' => ['400'],
+            'imunidade' => ['410'],
+            'transferencia de credito' => ['800'],
+            'ajustes' => ['811'],
+            'documento especifico' => ['820'],
+        ];
     }
 
     public function test_dps_gibscbs_vazio_validates_against_xsd(): void
