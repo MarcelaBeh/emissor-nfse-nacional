@@ -724,7 +724,6 @@ final class DpsValidatorNt009Test extends TestCase
         ?bool $informarGIBSCBS = null,
     ): IbsCbsRequest {
         return new IbsCbsRequest(
-            indDest: '0',
             cst: $cst,
             cClassTrib: $cClassTrib,
             cIndOp: $cIndOp,
@@ -841,6 +840,7 @@ final class DpsValidatorNt009Test extends TestCase
                 regimeTributario: RegimeTributario::SIMPLES_NACIONAL->value,
             ),
             servico: $servico ?? $this->servico(),
+            indDest: '0',
             tomador: new TomadorRequest(
                 documento: $tomadorDocumento,
                 isCnpj: true,

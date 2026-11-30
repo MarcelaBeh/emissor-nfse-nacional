@@ -6,6 +6,7 @@ namespace MarcelaBeh\EmissorNfseNacional\Application\Validator;
 
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\DocAjusteBCRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\DpsRequest;
+use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsDestRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsFornecedorRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsUnidadeImobiliariaRequest;
@@ -66,6 +67,7 @@ class DpsValidator
         $this->validateInfDps($request, $errors);
         $this->validatePrestador($request, $errors);
         $this->validateTomador($request, $errors);
+        $this->validateDestinatario($request, $errors);
         $this->validateIntermediario($request, $errors);
         $this->validateServico($request, $errors);
         $this->validateIbsCbs($request, $errors);
@@ -1325,12 +1327,6 @@ class DpsValidator
             }
         }
 
-        if ($req->indDest === '') {
-            $errors[] = 'indDest é obrigatório (TSRTCIndDest)';
-        } elseif (!in_array($req->indDest, IndicadorDestinacao::valores(), true)) {
-            $errors[] = 'indDest inválido (TSRTCIndDest)';
-        }
-
         if ($req->cst === '') {
             $errors[] = 'CST é obrigatório (TSRTCCodSitTrib)';
         } elseif (!preg_match('/^[0-9]{3}$/', $req->cst)) {
@@ -1369,14 +1365,6 @@ class DpsValidator
             }
         }
 
-        if ($req->indDest === '0' && $req->dest !== null) {
-            $errors[] = 'E0910: destinatário não deve ser informado quando indDest=0';
-        }
-        if ($req->indDest === '1' && $req->dest === null) {
-            $errors[] = 'E0910: destinatário deve ser informado quando indDest=1';
-        }
-
-        $this->validateIbsCbsDest($req, $errors);
         $this->validateIbsCbsImovel($request, $errors);
         $this->validateIbsCbsBensMoveis($request, $errors);
         $this->validateIbsCbsRefNFSe($req, $errors);
@@ -1385,10 +1373,33 @@ class DpsValidator
         $this->validateIbsCbsCstClassTrib($req, $errors);
     }
 
-    /** @param array<string> $errors */
-    private function validateIbsCbsDest(IbsCbsRequest $req, array &$errors): void
+    /**
+     * Indicador e grupo do destinatário na raiz de infDPS (NT 009 v1.01, item 2.11). O indDest é obrigatório
+     * (1-1) mesmo sem o grupo IBSCBS; as regras E0908 e E0910 ligam o valor à presença de dest.
+     *
+     * @param array<string> $errors
+     */
+    private function validateDestinatario(DpsRequest $request, array &$errors): void
     {
-        $dest = $req->dest;
+        if ($request->indDest === '') {
+            $errors[] = 'indDest é obrigatório (TSRTCIndDest)';
+        } elseif (!in_array($request->indDest, IndicadorDestinacao::valores(), true)) {
+            $errors[] = 'indDest inválido (TSRTCIndDest)';
+        }
+
+        if ($request->indDest === '0' && $request->dest !== null) {
+            $errors[] = 'E0908: não é permitido identificar o destinatário quando indDest = 0';
+        }
+        if ($request->indDest === '1' && $request->dest === null) {
+            $errors[] = 'E0910: é obrigatório identificar o destinatário quando indDest = 1';
+        }
+
+        $this->validateDest($request->dest, $errors);
+    }
+
+    /** @param array<string> $errors */
+    private function validateDest(?IbsCbsDestRequest $dest, array &$errors): void
+    {
         if ($dest === null) {
             return;
         }

@@ -395,44 +395,44 @@ class EmitirDpsService
             );
         }
 
+        $dest = null;
+        if ($request->dest !== null) {
+            $d = $request->dest;
+            $docDest = null;
+            if ($d->cnpj) {
+                $docDest = new Cnpj($d->cnpj);
+            } elseif ($d->cpf) {
+                $docDest = new Cpf($d->cpf);
+            }
+
+            $endDest = $this->criarEnderecoPessoa(
+                $d->logradouro,
+                $d->numero,
+                $d->complemento,
+                $d->bairro,
+                $d->codigoMunicipio,
+                $d->cep,
+                $d->codigoPais,
+                $d->codigoPostalExterior,
+                $d->nomeCidadeExterior,
+                $d->estadoProvinciaExterior,
+            );
+
+            $dest = new IbsCbsDest(
+                cnpj: $docDest instanceof Cnpj ? $docDest : null,
+                cpf: $docDest instanceof Cpf ? $docDest : null,
+                nif: $d->nif ? new \MarcelaBeh\EmissorNfseNacional\Domain\ValueObject\Nif($d->nif) : null,
+                codigoNaoNif: $d->codigoNaoNif,
+                xNome: $d->xNome,
+                endereco: $endDest,
+                fone: $d->fone,
+                email: $d->email,
+            );
+        }
+
         $ibscbs = null;
         if ($request->ibscbs !== null) {
             $req = $request->ibscbs;
-
-            $dest = null;
-            if ($req->dest !== null) {
-                $d = $req->dest;
-                $docDest = null;
-                if ($d->cnpj) {
-                    $docDest = new Cnpj($d->cnpj);
-                } elseif ($d->cpf) {
-                    $docDest = new Cpf($d->cpf);
-                }
-
-                $endDest = $this->criarEnderecoPessoa(
-                    $d->logradouro,
-                    $d->numero,
-                    $d->complemento,
-                    $d->bairro,
-                    $d->codigoMunicipio,
-                    $d->cep,
-                    $d->codigoPais,
-                    $d->codigoPostalExterior,
-                    $d->nomeCidadeExterior,
-                    $d->estadoProvinciaExterior,
-                );
-
-                $dest = new IbsCbsDest(
-                    cnpj: $docDest instanceof Cnpj ? $docDest : null,
-                    cpf: $docDest instanceof Cpf ? $docDest : null,
-                    nif: $d->nif ? new \MarcelaBeh\EmissorNfseNacional\Domain\ValueObject\Nif($d->nif) : null,
-                    codigoNaoNif: $d->codigoNaoNif,
-                    xNome: $d->xNome,
-                    endereco: $endDest,
-                    fone: $d->fone,
-                    email: $d->email,
-                );
-            }
 
             $tribRegular = null;
             if ($req->tribRegular !== null) {
@@ -473,7 +473,6 @@ class EmitirDpsService
                 : null;
 
             $ibscbs = new IbsCbsInfo(
-                indDest: IndicadorDestinacao::from($req->indDest),
                 cst: new CodigoSituacaoTributaria($req->cst),
                 cClassTrib: new CodigoClassificacaoTributaria($req->cClassTrib),
                 cIndOp: $req->cIndOp !== null ? new CodigoIndicadorOperacao($req->cIndOp) : null,
@@ -481,7 +480,6 @@ class EmitirDpsService
                 tpOper: $req->tpOper !== null ? TipoOperacao::from($req->tpOper) : null,
                 tpEnteGov: $req->tpEnteGov !== null ? TipoEnteGovernamental::from($req->tpEnteGov) : null,
                 cCredPres: $req->cCredPres !== null ? new CodigoCreditoPresumido($req->cCredPres) : null,
-                dest: $dest,
                 tribRegular: $tribRegular,
                 diferimento: $diferimento,
                 refNFSeList: $refNFSeList,
@@ -503,6 +501,8 @@ class EmitirDpsService
             prestador: $prestador,
             tomador: $tomador,
             servico: $servico,
+            indDest: IndicadorDestinacao::from($request->indDest),
+            dest: $dest,
             intermediario: $intermediario,
             substituicao: $substituicao,
             ibscbs: $ibscbs,

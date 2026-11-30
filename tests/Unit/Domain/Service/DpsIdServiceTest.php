@@ -10,6 +10,7 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Prestador;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Servico;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Tomador;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\RegimeTributario;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\IndicadorDestinacao;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAmbiente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Service\DpsIdService;
@@ -73,6 +74,7 @@ final class DpsIdServiceTest extends TestCase
             dataCompetencia: new \DateTimeImmutable('2025-01-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: IndicadorDestinacao::TOMADOR,
             prestador: $this->createPrestadorWithCnpj($cnpj),
             tomador: $this->createTomador(),
             servico: $this->createServico(),
@@ -90,6 +92,7 @@ final class DpsIdServiceTest extends TestCase
             dataCompetencia: new \DateTimeImmutable('2025-01-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: IndicadorDestinacao::TOMADOR,
             prestador: $this->createPrestadorWithCpf($cpf),
             tomador: $this->createTomador(),
             servico: $this->createServico(),

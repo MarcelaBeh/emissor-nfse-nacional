@@ -147,13 +147,6 @@ Os códigos (`E0617`, `E1860`, ...) e suas descrições vêm da própria SEFIN. 
 
 ## 🤝 Créditos e Agradecimentos
 
-Este projeto é uma **reestruturação completa** com Clean Architecture do projeto original.
-
-### 📦 Projeto Original
-- **Repositório:** [hadder/nfse-nacional](https://github.com/Rainzart/nfse-nacional)
-- **Autor:** Fernando Friedrich ([@fernando-friedrich](https://github.com/Rainzart))
-- **Contribuição:** Base inicial e compreensão das regras de negócio NFSe Nacional
-
 ### 🔐 Dependências
 - **NFePHP/sped-common** - Manipulação de certificados digitais A1/A3 e assinatura XML
   - Projeto mantido pela comunidade brasileira desde 2008

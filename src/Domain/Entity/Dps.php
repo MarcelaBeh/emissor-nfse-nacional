@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MarcelaBeh\EmissorNfseNacional\Domain\Entity;
 
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\FinalidadeNfse;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\IndicadorDestinacao;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\MotivoEmissaoTI;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAmbiente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
@@ -28,7 +29,9 @@ class Dps
         private CodigoMunicipio $codigoMunicipioEmissor,
         private Prestador $prestador,
         private Servico $servico,
+        private IndicadorDestinacao $indDest,
         private ?Tomador $tomador = null,
+        private ?IbsCbsDest $dest = null,
         private VersaoSchema $versao = VersaoSchema::V1_01,
         private ?Intermediario $intermediario = null,
         private ?Substituicao $substituicao = null,
@@ -131,6 +134,16 @@ class Dps
     public function getTomador(): ?Tomador
     {
         return $this->tomador;
+    }
+
+    public function getIndDest(): IndicadorDestinacao
+    {
+        return $this->indDest;
+    }
+
+    public function getDest(): ?IbsCbsDest
+    {
+        return $this->dest;
     }
 
     public function getServico(): Servico

@@ -122,6 +122,7 @@ final class EmitirDpsServiceTest extends TestCase
             prestador: $prestador,
             tomador: $tomador,
             servico: $servico,
+            indDest: '0',
         );
     }
 
@@ -291,7 +292,7 @@ final class EmitirDpsServiceTest extends TestCase
     {
         // CST 400: sem ind_gIBSCBS não há valores de IBS/CBS a conferir (as RNs vedam o detalhamento),
         // então uma emissão autorizada sem o grupo IBSCBS na resposta não pode virar erro.
-        $request = $this->comIbscbs(new IbsCbsRequest(indDest: '0', cst: '400', cClassTrib: '400001'));
+        $request = $this->comIbscbs(new IbsCbsRequest(cst: '400', cClassTrib: '400001'));
         $this->prepararEmissao([['id' => 'NFS' . self::CHAVE_50, 'numero' => '7', 'ibscbs' => null]]);
 
         $response = $this->service->executar($request);
@@ -302,7 +303,7 @@ final class EmitirDpsServiceTest extends TestCase
 
     public function test_executar_cst_com_tributacao_exige_grupo_ibscbs_na_resposta(): void
     {
-        $request = $this->comIbscbs(new IbsCbsRequest(indDest: '0', cst: '100', cClassTrib: '100123', cIndOp: '100001'));
+        $request = $this->comIbscbs(new IbsCbsRequest(cst: '100', cClassTrib: '100123', cIndOp: '100001'));
         $this->prepararEmissao([['id' => 'NFS' . self::CHAVE_50, 'numero' => '7', 'ibscbs' => null]]);
 
         $this->expectException(ServiceException::class);
@@ -326,7 +327,9 @@ final class EmitirDpsServiceTest extends TestCase
             codigoMunicipioEmissor: $base->codigoMunicipioEmissor,
             prestador: $base->prestador,
             servico: $base->servico,
+            indDest: $base->indDest,
             tomador: $base->tomador,
+            dest: $base->dest,
             ibscbs: $ibscbs,
         );
     }

@@ -84,6 +84,12 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
             $this->buildPessoa($infDpsNode, $entity->getTomador(), 'toma');
         }
 
+        $this->addChild($infDpsNode, 'indDest', $entity->getIndDest()->value, true);
+
+        if ($entity->getDest() !== null) {
+            $this->buildDest($infDpsNode, $entity->getDest());
+        }
+
         if ($entity->getIntermediario() !== null) {
             $this->buildPessoa($infDpsNode, $entity->getIntermediario(), 'interm');
         }
@@ -710,11 +716,6 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
         }
 
         $this->addChild($node, 'tpEnteGov', $ibscbs->getTpEnteGov()?->value, false);
-        $this->addChild($node, 'indDest', $ibscbs->getIndDest()->value, true);
-
-        if ($ibscbs->getDest() !== null) {
-            $this->buildIbscbsDest($node, $ibscbs->getDest());
-        }
 
         if ($ibscbs->getImovel() !== null) {
             $this->buildIbscbsImovel($node, $ibscbs->getImovel());
@@ -748,7 +749,7 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
         }
     }
 
-    private function buildIbscbsDest(\DOMNode $parent, IbsCbsDest $dest): void
+    private function buildDest(\DOMNode $parent, IbsCbsDest $dest): void
     {
         $destNode = $this->dom->createElement('dest');
         $parent->appendChild($destNode);

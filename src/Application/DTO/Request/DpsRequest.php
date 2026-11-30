@@ -11,6 +11,10 @@ final readonly class DpsRequest
      *                        NT 009 (independe do grupo IBSCBS). Nesta versão do leiaute o único
      *                        valor admitido é "0" (NFS-e regular); notas de ajuste de crédito/débito
      *                        ainda não têm leiaute publicado.
+     * @param string $indDest Indicador do destinatário dos serviços (TSRTCIndDest), obrigatório em
+     *                        `infDPS` (NT 009 v1.01, item 2.11): "0" quando o destinatário é o próprio
+     *                        tomador/adquirente (sem `dest`); "1" quando é outra pessoa ou outro
+     *                        estabelecimento (com `dest`).
      */
     public function __construct(
         public int $tipoAmbiente,
@@ -23,7 +27,9 @@ final readonly class DpsRequest
         public string $codigoMunicipioEmissor,
         public PrestadorRequest $prestador,
         public ServicoRequest $servico,
+        public string $indDest,
         public ?TomadorRequest $tomador = null,
+        public ?IbsCbsDestRequest $dest = null,
         public ?SubstituicaoRequest $substituicao = null,
         public ?IntermediarioRequest $intermediario = null,
         public ?IbsCbsRequest $ibscbs = null,

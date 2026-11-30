@@ -25,11 +25,6 @@
             "name": "Marcela Beatriz",
             "email": "marcelamartins00@gmail.com",
             "role": "Maintainer"
-        },
-        {
-            "name": "Fernando Friedrich",
-            "email": "fernando@hadder.com.br",
-            "role": "Original Author"
         }
     ],
     "require": {

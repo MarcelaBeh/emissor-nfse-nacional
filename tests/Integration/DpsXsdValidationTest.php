@@ -304,7 +304,6 @@ final class DpsXsdValidationTest extends TestCase
     {
         // CST 400/410/820: sem cIndOp e sem gIBSCBS (NT 009, item 2.16).
         $ibscbs = new IbsCbsInfo(
-            indDest: IndicadorDestinacao::TOMADOR,
             cst: new CodigoSituacaoTributaria($cst),
             cClassTrib: new CodigoClassificacaoTributaria($cst . '001'),
         );
@@ -446,11 +445,7 @@ final class DpsXsdValidationTest extends TestCase
             fone: '11999999999',
             email: 'dest@teste.com',
         );
-        $ibscbs = $this->createIbscbs(
-            indDest: IndicadorDestinacao::TERCEIRO,
-            dest: $dest,
-        );
-        $dps = $this->createDpsWithIbscbs(ibscbs: $ibscbs);
+        $dps = $this->createDpsWithIbscbs(indDest: IndicadorDestinacao::TERCEIRO, dest: $dest);
         $dps->gerarIdDps();
 
         $xml = $this->builder->build($dps);
@@ -480,11 +475,7 @@ final class DpsXsdValidationTest extends TestCase
             xNome: 'Destinatário Exterior Lda',
             endereco: $enderecoExterior,
         );
-        $ibscbs = $this->createIbscbs(
-            indDest: IndicadorDestinacao::TERCEIRO,
-            dest: $dest,
-        );
-        $dps = $this->createDpsWithIbscbs(ibscbs: $ibscbs);
+        $dps = $this->createDpsWithIbscbs(indDest: IndicadorDestinacao::TERCEIRO, dest: $dest);
         $dps->gerarIdDps();
 
         $xml = $this->builder->build($dps);
@@ -563,20 +554,18 @@ final class DpsXsdValidationTest extends TestCase
         ];
         $ibscbs = new IbsCbsInfo(
             cIndOp: new CodigoIndicadorOperacao('100001'),
-            indDest: IndicadorDestinacao::TERCEIRO,
             cst: new CodigoSituacaoTributaria('100'),
             cClassTrib: new CodigoClassificacaoTributaria('100123'),
             indFinal: IndicadorFinal::SIM,
             tpOper: TipoOperacao::FORNECIMENTO_POSTERIOR,
             tpEnteGov: TipoEnteGovernamental::MUNICIPIO,
             cCredPres: new CodigoCreditoPresumido('01'),
-            dest: $dest,
             tribRegular: $tribRegular,
             diferimento: $diferimento,
             refNFSeList: $refs,
             imovel: $imovel,
         );
-        $dps = $this->createDpsWithIbscbs(ibscbs: $ibscbs);
+        $dps = $this->createDpsWithIbscbs(ibscbs: $ibscbs, indDest: IndicadorDestinacao::TERCEIRO, dest: $dest);
         $dps->gerarIdDps();
 
         $xml = $this->builder->build($dps);
@@ -1046,20 +1035,16 @@ final class DpsXsdValidationTest extends TestCase
         ?TipoOperacao $tpOper = null,
         ?TipoEnteGovernamental $tpEnteGov = null,
         ?CodigoCreditoPresumido $cCredPres = null,
-        IndicadorDestinacao $indDest = IndicadorDestinacao::TOMADOR,
-        ?IbsCbsDest $dest = null,
         ?array $refNFSeList = null,
     ): IbsCbsInfo {
         return new IbsCbsInfo(
             cIndOp: new CodigoIndicadorOperacao('100001'),
-            indDest: $indDest,
             cst: new CodigoSituacaoTributaria('100'),
             cClassTrib: new CodigoClassificacaoTributaria('100123'),
             indFinal: $indFinal,
             tpOper: $tpOper,
             tpEnteGov: $tpEnteGov,
             cCredPres: $cCredPres,
-            dest: $dest,
             tribRegular: $tribRegular,
             diferimento: $diferimento,
             refNFSeList: $refNFSeList,
@@ -1090,6 +1075,8 @@ final class DpsXsdValidationTest extends TestCase
         int $serie = 1,
         Cnpj|Cpf|null $prestadorDocumento = null,
         Cnpj|Cpf|null $tomadorDocumento = null,
+        IndicadorDestinacao $indDest = IndicadorDestinacao::TOMADOR,
+        ?IbsCbsDest $dest = null,
     ): Dps {
         $endereco = $this->createEndereco();
         $cnpj = new Cnpj('11444777000161');
@@ -1103,6 +1090,8 @@ final class DpsXsdValidationTest extends TestCase
             dataCompetencia: new \DateTimeImmutable('2026-06-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: $indDest,
+            dest: $dest,
             prestador: new Prestador(
                 documento: $prestadorDocumento ?? $cnpj,
                 inscricaoMunicipal: '123456',
@@ -1139,9 +1128,12 @@ final class DpsXsdValidationTest extends TestCase
         );
     }
 
-    private function createDpsWithIbscbs(?IbsCbsInfo $ibscbs = null): Dps
-    {
-        return $this->createDps(ibscbs: $ibscbs ?? $this->createIbscbs());
+    private function createDpsWithIbscbs(
+        ?IbsCbsInfo $ibscbs = null,
+        IndicadorDestinacao $indDest = IndicadorDestinacao::TOMADOR,
+        ?IbsCbsDest $dest = null,
+    ): Dps {
+        return $this->createDps(ibscbs: $ibscbs ?? $this->createIbscbs(), indDest: $indDest, dest: $dest);
     }
     private function assertDpsValida(Dps $dps): string
     {

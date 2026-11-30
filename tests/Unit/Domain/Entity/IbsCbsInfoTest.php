@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace MarcelaBeh\EmissorNfseNacional\Tests\Unit\Domain\Entity;
 
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsBemMovel;
-use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsDest;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsDiferimento;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsImovel;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsInfo;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsTribRegular;
-use MarcelaBeh\EmissorNfseNacional\Domain\Enum\IndicadorDestinacao;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\IndicadorFinal;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEnteGovernamental;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoOperacao;
@@ -35,7 +33,6 @@ final class IbsCbsInfoTest extends TestCase
         ?array $bensMoveis = null,
     ): IbsCbsInfo {
         return new IbsCbsInfo(
-            indDest: IndicadorDestinacao::TOMADOR,
             cst: new CodigoSituacaoTributaria($cst),
             cClassTrib: new CodigoClassificacaoTributaria($cst . '123'),
             cIndOp: $cIndOp !== null ? new CodigoIndicadorOperacao($cIndOp) : null,
@@ -50,21 +47,18 @@ final class IbsCbsInfoTest extends TestCase
     public function test_create_with_required_fields_only(): void
     {
         $entity = new IbsCbsInfo(
-            indDest: IndicadorDestinacao::TOMADOR,
             cst: new CodigoSituacaoTributaria('100'),
             cClassTrib: new CodigoClassificacaoTributaria('100123'),
             cIndOp: new CodigoIndicadorOperacao('100001'),
         );
 
         $this->assertSame('100001', $entity->getCIndOp()?->getCodigo());
-        $this->assertSame(IndicadorDestinacao::TOMADOR, $entity->getIndDest());
         $this->assertSame('100', $entity->getCst()->getCodigo());
         $this->assertSame('100123', $entity->getCClassTrib()->getCodigo());
         $this->assertNull($entity->getIndFinal());
         $this->assertNull($entity->getTpOper());
         $this->assertNull($entity->getTpEnteGov());
         $this->assertNull($entity->getCCredPres());
-        $this->assertNull($entity->getDest());
         $this->assertNull($entity->getTribRegular());
         $this->assertNull($entity->getDiferimento());
         $this->assertNull($entity->getImovel());
@@ -73,7 +67,6 @@ final class IbsCbsInfoTest extends TestCase
 
     public function test_create_with_all_fields(): void
     {
-        $dest = new IbsCbsDest(xNome: 'Destinatário Teste');
         $tribRegular = new IbsCbsTribRegular(
             cstReg: new CodigoSituacaoTributaria('200'),
             cClassTribReg: new CodigoClassificacaoTributaria('200456'),
@@ -81,7 +74,6 @@ final class IbsCbsInfoTest extends TestCase
         $diferimento = new IbsCbsDiferimento(pDifUF: 10.0, pDifMun: 5.0, pDifCBS: 8.0);
 
         $entity = new IbsCbsInfo(
-            indDest: IndicadorDestinacao::TERCEIRO,
             cst: new CodigoSituacaoTributaria('100'),
             cClassTrib: new CodigoClassificacaoTributaria('100123'),
             cIndOp: new CodigoIndicadorOperacao('100001'),
@@ -89,7 +81,6 @@ final class IbsCbsInfoTest extends TestCase
             tpOper: TipoOperacao::FORNECIMENTO_POSTERIOR,
             tpEnteGov: TipoEnteGovernamental::MUNICIPIO,
             cCredPres: new CodigoCreditoPresumido('01'),
-            dest: $dest,
             tribRegular: $tribRegular,
             diferimento: $diferimento,
         );
@@ -98,7 +89,6 @@ final class IbsCbsInfoTest extends TestCase
         $this->assertSame(TipoOperacao::FORNECIMENTO_POSTERIOR, $entity->getTpOper());
         $this->assertSame(TipoEnteGovernamental::MUNICIPIO, $entity->getTpEnteGov());
         $this->assertSame('01', $entity->getCCredPres()?->getCodigo());
-        $this->assertSame($dest, $entity->getDest());
         $this->assertSame($tribRegular, $entity->getTribRegular());
         $this->assertSame($diferimento, $entity->getDiferimento());
     }
@@ -111,7 +101,6 @@ final class IbsCbsInfoTest extends TestCase
         ];
 
         $entity = new IbsCbsInfo(
-            indDest: IndicadorDestinacao::TOMADOR,
             cst: new CodigoSituacaoTributaria('100'),
             cClassTrib: new CodigoClassificacaoTributaria('100123'),
             cIndOp: new CodigoIndicadorOperacao('100001'),
@@ -134,7 +123,6 @@ final class IbsCbsInfoTest extends TestCase
     {
         $imovel = new IbsCbsImovel(cMun: new CodigoMunicipio('3550308'));
         $entity = new IbsCbsInfo(
-            indDest: IndicadorDestinacao::TOMADOR,
             cst: new CodigoSituacaoTributaria('100'),
             cClassTrib: new CodigoClassificacaoTributaria('100123'),
             cIndOp: new CodigoIndicadorOperacao('100001'),

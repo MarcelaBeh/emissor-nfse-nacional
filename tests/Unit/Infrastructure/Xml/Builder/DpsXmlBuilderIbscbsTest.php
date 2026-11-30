@@ -105,11 +105,8 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
             fone: '11999999999',
             email: 'dest@teste.com',
         );
-        $ibscbs = $this->createIbscbs(
-            indDest: IndicadorDestinacao::TERCEIRO,
-            dest: $dest,
-        );
-        $dps = $this->createDpsWithIbscbs(ibscbs: $ibscbs);
+        $ibscbs = $this->createIbscbs();
+        $dps = $this->createDpsWithIbscbs(ibscbs: $ibscbs, indDest: IndicadorDestinacao::TERCEIRO, dest: $dest);
         $dps->gerarIdDps();
 
         $xml = $this->builder->build($dps);
@@ -266,18 +263,16 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
         );
         $ibscbs = new IbsCbsInfo(
             cIndOp: new CodigoIndicadorOperacao('100001'),
-            indDest: IndicadorDestinacao::TERCEIRO,
             cst: new CodigoSituacaoTributaria('100'),
             cClassTrib: new CodigoClassificacaoTributaria('100123'),
             indFinal: IndicadorFinal::SIM,
             tpOper: TipoOperacao::FORNECIMENTO_POSTERIOR,
             tpEnteGov: TipoEnteGovernamental::MUNICIPIO,
             cCredPres: new CodigoCreditoPresumido('01'),
-            dest: $dest,
             tribRegular: $tribRegular,
             diferimento: $diferimento,
         );
-        $dps = $this->createDpsWithIbscbs(ibscbs: $ibscbs);
+        $dps = $this->createDpsWithIbscbs(ibscbs: $ibscbs, indDest: IndicadorDestinacao::TERCEIRO, dest: $dest);
         $dps->gerarIdDps();
 
         $xml = $this->builder->build($dps);
@@ -324,8 +319,8 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
             }
         }
 
-        // finNFSe agora fica em infDPS; o IBSCBS comeca em cIndOp (indFinal e tpOper sao opcionais).
-        $expectedOrder = ['cIndOp', 'indDest', 'valores'];
+        // finNFSe, indDest e dest ficam em infDPS; o IBSCBS comeca em cIndOp (indFinal e tpOper sao opcionais).
+        $expectedOrder = ['cIndOp', 'valores'];
         $this->assertSame($expectedOrder, $children);
     }
 
@@ -418,10 +413,7 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
             cMun: new CodigoMunicipio('3550308'),
             unidades: [new IbsCbsUnidadeImobiliaria(cCIB: new CodigoCIB('12345678'))],
         );
-        $dest = new IbsCbsDest(xNome: 'Dest');
         $ibscbs = $this->createIbscbs(
-            indDest: IndicadorDestinacao::TERCEIRO,
-            dest: $dest,
             imovel: $imovel,
             bensMoveis: [new IbsCbsBemMovel('84713012', 'Notebook', '1')],
         );
@@ -438,8 +430,64 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
             }
         }
 
-        // TCRTCInfoIBSCBS: ... indDest, dest, imovel, bensMoveis, valores.
-        $this->assertSame(['cIndOp', 'indDest', 'dest', 'imovel', 'bensMoveis', 'valores'], $children);
+        // TCRTCInfoIBSCBS: ... tpEnteGov, imovel, bensMoveis, condominios, valores.
+        $this->assertSame(['cIndOp', 'imovel', 'bensMoveis', 'valores'], $children);
+    }
+
+    public function test_ind_dest_e_dest_ficam_em_infdps_entre_toma_e_interm(): void
+    {
+        // NT 009, item 2.11: indDest e dest logo apos toma; TCInfDPS: ... toma, indDest, dest, interm, serv.
+        $endereco = new Endereco(
+            logradouro: 'Rua Intermediario',
+            numero: '456',
+            complemento: null,
+            bairro: 'Centro',
+            codigoMunicipio: new CodigoMunicipio('3550308'),
+            cep: new Cep('01001001'),
+        );
+        $dps = $this->createDpsWithIbscbs(
+            ibscbs: $this->createIbscbs(),
+            intermediario: new Intermediario(
+                documento: new Cnpj('11444777000161'),
+                razaoSocial: 'Intermediario Ltda',
+                inscricaoMunicipal: '78901',
+                telefone: null,
+                email: null,
+                endereco: $endereco,
+            ),
+            indDest: IndicadorDestinacao::TERCEIRO,
+            dest: new IbsCbsDest(cnpj: new Cnpj('11444777000161'), xNome: 'Destinatario Ltda'),
+        );
+        $dps->gerarIdDps();
+
+        $dom = new \DOMDocument();
+        $dom->loadXML($this->builder->build($dps));
+        $infDps = $dom->getElementsByTagName('infDPS')->item(0);
+        $this->assertNotNull($infDps);
+
+        $filhos = [];
+        foreach ($infDps->childNodes as $filho) {
+            if ($filho instanceof \DOMElement) {
+                $filhos[] = $filho->localName;
+            }
+        }
+
+        $posicao = array_flip($filhos);
+        $this->assertSame($posicao['toma'] + 1, $posicao['indDest']);
+        $this->assertSame($posicao['indDest'] + 1, $posicao['dest']);
+        $this->assertSame($posicao['dest'] + 1, $posicao['interm']);
+        $this->assertSame($posicao['interm'] + 1, $posicao['serv']);
+    }
+
+    public function test_ind_dest_zero_sai_em_infdps_sem_grupo_dest(): void
+    {
+        $dps = $this->createDpsWithoutIbscbs();
+        $dps->gerarIdDps();
+
+        $xml = $this->builder->build($dps);
+
+        $this->assertStringContainsString('<indDest>0</indDest>', $xml);
+        $this->assertStringNotContainsString('<dest>', $xml);
     }
 
     public function test_build_ibscbs_xml_with_documentos_de_ajuste_de_ibscbs(): void
@@ -498,6 +546,7 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
             dataCompetencia: new \DateTimeImmutable('2026-06-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: IndicadorDestinacao::TOMADOR,
             prestador: new Prestador(
                 documento: new Cnpj('11444777000161'),
                 inscricaoMunicipal: '123456',
@@ -568,6 +617,7 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
             dataCompetencia: new \DateTimeImmutable('2026-06-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: IndicadorDestinacao::TOMADOR,
             prestador: new Prestador(
                 documento: new Cnpj('11444777000161'),
                 inscricaoMunicipal: '123456',
@@ -889,7 +939,7 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
         }
 
         $this->assertSame(
-            ['tpAmb', 'dhEmi', 'verAplic', 'serie', 'nDPS', 'dCompet', 'tpEmit', 'finNFSe', 'cLocEmi', 'prest', 'toma', 'serv', 'valores'],
+            ['tpAmb', 'dhEmi', 'verAplic', 'serie', 'nDPS', 'dCompet', 'tpEmit', 'finNFSe', 'cLocEmi', 'prest', 'toma', 'indDest', 'serv', 'valores'],
             $filhos
         );
     }
@@ -1001,7 +1051,6 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
     public function test_gibscbs_e_cindop_sao_omitidos_para_cst_sem_tributacao(): void
     {
         $ibscbs = new IbsCbsInfo(
-            indDest: IndicadorDestinacao::TOMADOR,
             cst: new CodigoSituacaoTributaria('400'),
             cClassTrib: new CodigoClassificacaoTributaria('400001'),
         );
@@ -1015,7 +1064,6 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
     public function test_informar_grupo_true_forca_gibscbs_em_cst_da_lista(): void
     {
         $ibscbs = new IbsCbsInfo(
-            indDest: IndicadorDestinacao::TOMADOR,
             cst: new CodigoSituacaoTributaria('400'),
             cClassTrib: new CodigoClassificacaoTributaria('400001'),
             informarGrupoTributacao: true,
@@ -1225,8 +1273,6 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
         ?TipoOperacao $tpOper = null,
         ?TipoEnteGovernamental $tpEnteGov = null,
         ?CodigoCreditoPresumido $cCredPres = null,
-        IndicadorDestinacao $indDest = IndicadorDestinacao::TOMADOR,
-        ?IbsCbsDest $dest = null,
         ?IbsCbsTribRegular $tribRegular = null,
         ?IbsCbsDiferimento $diferimento = null,
         ?array $refNFSeList = null,
@@ -1235,14 +1281,12 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
     ): IbsCbsInfo {
         return new IbsCbsInfo(
             cIndOp: new CodigoIndicadorOperacao('100001'),
-            indDest: $indDest,
             cst: new CodigoSituacaoTributaria('100'),
             cClassTrib: new CodigoClassificacaoTributaria('100123'),
             indFinal: $indFinal,
             tpOper: $tpOper,
             tpEnteGov: $tpEnteGov,
             cCredPres: $cCredPres,
-            dest: $dest,
             tribRegular: $tribRegular,
             diferimento: $diferimento,
             refNFSeList: $refNFSeList,
@@ -1336,8 +1380,16 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
         $this->assertXmlNotContains($xml, '<interm>');
     }
 
-    private function createDpsWithIbscbs(?IbsCbsInfo $ibscbs = null, ?Servico $servico = null, ?Intermediario $intermediario = null, ?Substituicao $substituicao = null, ?MotivoEmissaoTI $cMotivoEmisTI = null, ?ChaveAcesso $chNFSeRej = null): Dps
-    {
+    private function createDpsWithIbscbs(
+        ?IbsCbsInfo $ibscbs = null,
+        ?Servico $servico = null,
+        ?Intermediario $intermediario = null,
+        ?Substituicao $substituicao = null,
+        ?MotivoEmissaoTI $cMotivoEmisTI = null,
+        ?ChaveAcesso $chNFSeRej = null,
+        IndicadorDestinacao $indDest = IndicadorDestinacao::TOMADOR,
+        ?IbsCbsDest $dest = null,
+    ): Dps {
         $cnpj = new Cnpj('11444777000161');
         $endereco = new Endereco(
             logradouro: 'Rua Teste',
@@ -1357,6 +1409,8 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
             dataCompetencia: new \DateTimeImmutable('2026-06-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: $indDest,
+            dest: $dest,
             prestador: new Prestador(
                 documento: $cnpj,
                 inscricaoMunicipal: '123456',
@@ -1413,6 +1467,7 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
             dataCompetencia: new \DateTimeImmutable('2025-01-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: IndicadorDestinacao::TOMADOR,
             prestador: new Prestador(
                 documento: new Cnpj('11444777000161'),
                 inscricaoMunicipal: '123456',

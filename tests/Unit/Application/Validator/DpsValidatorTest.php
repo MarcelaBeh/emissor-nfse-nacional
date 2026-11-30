@@ -256,6 +256,7 @@ final class DpsValidatorTest extends TestCase
             codigoMunicipioEmissor: $request->codigoMunicipioEmissor,
             prestador: $request->prestador,
             servico: $request->servico,
+            indDest: $request->indDest,
             tomador: new TomadorRequest(
                 documento: '33444555000181',
                 isCnpj: true,
@@ -293,6 +294,7 @@ final class DpsValidatorTest extends TestCase
             codigoMunicipioEmissor: $request->codigoMunicipioEmissor,
             prestador: $request->prestador,
             servico: $request->servico,
+            indDest: $request->indDest,
             tomador: new TomadorRequest(
                 documento: '33444555000181',
                 isCnpj: true,
@@ -521,7 +523,7 @@ final class DpsValidatorTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
-    // E0910: indDest=0, dest must be null
+    // E0908: indDest=0, dest must be null
     public function test_ibscbs_inddest_zero_with_dest_throws(): void
     {
         $request = $this->createValidDpsRequestWithIbscbs(
@@ -531,6 +533,46 @@ final class DpsValidatorTest extends TestCase
                 cnpj: '11444777000161',
             ),
         );
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('E0908');
+        $this->validator->validate($request);
+    }
+
+    // NT 009, item 2.11: indDest (1-1) e dest valem para toda DPS, mesmo sem o grupo IBSCBS.
+    public function test_inddest_e_obrigatorio_mesmo_sem_ibscbs(): void
+    {
+        $request = $this->createValidDpsRequest(indDest: '');
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('indDest é obrigatório');
+        $this->validator->validate($request);
+    }
+
+    public function test_inddest_invalido_sem_ibscbs_throws(): void
+    {
+        $request = $this->createValidDpsRequest(indDest: '2');
+
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('indDest inválido');
+        $this->validator->validate($request);
+    }
+
+    public function test_inddest_um_com_dest_sem_ibscbs_passa(): void
+    {
+        $request = $this->createValidDpsRequest(
+            indDest: '1',
+            dest: new IbsCbsDestRequest(xNome: 'Destinatário Teste', cnpj: '11444777000161'),
+        );
+
+        $this->validator->validate($request);
+
+        $this->expectNotToPerformAssertions();
+    }
+
+    public function test_inddest_um_sem_dest_sem_ibscbs_throws(): void
+    {
+        $request = $this->createValidDpsRequest(indDest: '1');
 
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('E0910');
@@ -2049,6 +2091,8 @@ final class DpsValidatorTest extends TestCase
         ?ServicoRequest $servico = null,
         ?TomadorRequest $tomador = null,
         string $finNFSe = '0',
+        string $indDest = '0',
+        ?IbsCbsDestRequest $dest = null,
     ): DpsRequest {
         return new DpsRequest(
             tipoAmbiente: $tipoAmbiente,
@@ -2104,6 +2148,8 @@ final class DpsValidatorTest extends TestCase
                 tribISSQN: '1',
                 tpRetISSQN: '1',
             ),
+            indDest: $indDest,
+            dest: $dest,
             ibscbs: $ibscbs,
             finNFSe: $finNFSe,
         );
@@ -2200,8 +2246,9 @@ final class DpsValidatorTest extends TestCase
             dataCompetencia: $dataCompetencia,
             codigoNbs: $codigoNbs,
             servico: $servico,
+            indDest: $indDest,
+            dest: $dest,
             ibscbs: new IbsCbsRequest(
-                indDest: $indDest,
                 cst: $cst,
                 cClassTrib: $cClassTrib,
                 cIndOp: $cIndOp,
@@ -2209,7 +2256,6 @@ final class DpsValidatorTest extends TestCase
                 tpOper: $tpOper,
                 tpEnteGov: $tpEnteGov,
                 cCredPres: $cCredPres,
-                dest: $dest,
                 tribRegular: $tribRegular,
                 diferimento: $diferimento,
                 refNFSeList: $refNFSeList,

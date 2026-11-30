@@ -11,6 +11,7 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Servico;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Tomador;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\FinalidadeNfse;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\RegimeTributario;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\IndicadorDestinacao;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAmbiente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\VersaoSchema;
@@ -85,6 +86,7 @@ final class DpsTest extends TestCase
             dataCompetencia: new \DateTimeImmutable('2026-06-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: IndicadorDestinacao::TOMADOR,
             prestador: $this->createPrestador(),
             tomador: $this->createTomador(),
             servico: $this->createServico(),
@@ -104,6 +106,14 @@ final class DpsTest extends TestCase
         $this->assertNull($dps->getIntermediario());
         $this->assertNull($dps->getSubstituicao());
         $this->assertNull($dps->getIbsCbs());
+    }
+
+    public function test_ind_dest_e_dest_ficam_na_raiz_da_dps(): void
+    {
+        $dps = $this->createDps();
+
+        $this->assertSame(IndicadorDestinacao::TOMADOR, $dps->getIndDest());
+        $this->assertNull($dps->getDest());
     }
 
     public function test_gerar_id_dps_com_cnpj(): void
@@ -245,6 +255,7 @@ final class DpsTest extends TestCase
             dataCompetencia: new \DateTimeImmutable('2026-06-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: IndicadorDestinacao::TOMADOR,
             prestador: $prestador ?? $this->createPrestador(),
             tomador: $this->createTomador(),
             servico: $this->createServico(),
