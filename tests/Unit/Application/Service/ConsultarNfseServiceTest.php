@@ -107,89 +107,6 @@ final class ConsultarNfseServiceTest extends TestCase
         $this->service->consultarPorChave($chave);
     }
 
-    public function test_consultar_dps_por_chave_success(): void
-    {
-        $chave = self::CHAVE_50;
-        $dpsData = ['numero' => '123', 'serie' => '1'];
-
-        $this->validator->expects($this->once())->method('validate');
-        $this->apiEndpoints->expects($this->once())->method('consultarDps');
-        $this->apiConnector->expects($this->once())->method('get')->willReturn(['success' => true, 'data' => $dpsData]);
-
-        $result = $this->service->consultarDpsPorChave($chave);
-
-        $this->assertSame($dpsData, $result);
-    }
-
-    public function test_consultar_dps_por_chave_not_found(): void
-    {
-        $chave = self::CHAVE_50;
-
-        $this->validator->expects($this->once())->method('validate');
-        $this->apiEndpoints->expects($this->once())->method('consultarDps');
-        $this->apiConnector->expects($this->once())->method('get')->willReturn(['success' => false, 'data' => []]);
-
-        $result = $this->service->consultarDpsPorChave($chave);
-
-        $this->assertSame(['erro' => 'DPS não encontrada'], $result);
-    }
-
-    public function test_consultar_dps_por_chave_string_data(): void
-    {
-        $chave = self::CHAVE_50;
-        $jsonString = '{"numero": "123"}';
-
-        $this->validator->expects($this->once())->method('validate');
-        $this->apiEndpoints->expects($this->once())->method('consultarDps');
-        $this->apiConnector->expects($this->once())->method('get')->willReturn(['success' => true, 'data' => $jsonString]);
-
-        $result = $this->service->consultarDpsPorChave($chave);
-
-        $this->assertSame(['numero' => '123'], $result);
-    }
-
-    public function test_consultar_eventos_success(): void
-    {
-        $chave = self::CHAVE_50;
-        $eventos = [['tipo' => '101101', 'data' => '2026-06-15']];
-
-        $this->validator->expects($this->once())->method('validate');
-        $this->apiEndpoints->expects($this->once())->method('consultarEventos')->with($chave, null, null);
-        $this->apiConnector->expects($this->once())->method('get')->willReturn(['success' => true, 'data' => $eventos]);
-
-        $result = $this->service->consultarEventos($chave);
-
-        $this->assertSame($eventos, $result);
-    }
-
-    public function test_consultar_eventos_with_tipo_and_sequencial(): void
-    {
-        $chave = self::CHAVE_50;
-        $tipoEvento = '101101';
-        $sequencial = 1;
-
-        $this->validator->expects($this->once())->method('validate');
-        $this->apiEndpoints->expects($this->once())->method('consultarEventos')->with($chave, $tipoEvento, $sequencial);
-        $this->apiConnector->expects($this->once())->method('get')->willReturn(['success' => true, 'data' => []]);
-
-        $result = $this->service->consultarEventos($chave, $tipoEvento, $sequencial);
-
-        $this->assertSame([], $result);
-    }
-
-    public function test_consultar_eventos_not_found(): void
-    {
-        $chave = self::CHAVE_50;
-
-        $this->validator->expects($this->once())->method('validate');
-        $this->apiEndpoints->expects($this->once())->method('consultarEventos');
-        $this->apiConnector->expects($this->once())->method('get')->willReturn(['success' => false, 'data' => []]);
-
-        $result = $this->service->consultarEventos($chave);
-
-        $this->assertSame(['erro' => 'Eventos não encontrados'], $result);
-    }
-
     public function test_consultar_por_chave_preenche_chave_e_numero(): void
     {
         $this->validator->expects($this->once())->method('validate');
@@ -266,7 +183,7 @@ final class ConsultarNfseServiceTest extends TestCase
 
     public function test_consultar_chave_por_dps_devolve_a_chave_da_nfse(): void
     {
-        $this->apiEndpoints->expects($this->once())->method('verificarDps')->with(self::ID_DPS)->willReturn('u');
+        $this->apiEndpoints->expects($this->once())->method('consultarDps')->with(self::ID_DPS)->willReturn('u');
         $this->apiConnector->method('get')->willReturn(['success' => true, 'status' => 200, 'data' => ['chaveAcesso' => self::CHAVE_50]]);
 
         $this->assertSame(self::CHAVE_50, $this->service->consultarChavePorDps(self::ID_DPS));
@@ -274,7 +191,7 @@ final class ConsultarNfseServiceTest extends TestCase
 
     public function test_consultar_chave_por_dps_sem_nfse_gerada_devolve_null(): void
     {
-        $this->apiEndpoints->method('verificarDps')->willReturn('u');
+        $this->apiEndpoints->method('consultarDps')->willReturn('u');
         $this->apiConnector->method('get')->willReturn([
             'success' => false,
             'status' => 404,
@@ -286,7 +203,7 @@ final class ConsultarNfseServiceTest extends TestCase
 
     public function test_consultar_chave_por_dps_outra_falha_mostra_o_erro_da_sefin(): void
     {
-        $this->apiEndpoints->method('verificarDps')->willReturn('u');
+        $this->apiEndpoints->method('consultarDps')->willReturn('u');
         $this->apiConnector->method('get')->willReturn([
             'success' => false,
             'status' => 400,
@@ -301,7 +218,7 @@ final class ConsultarNfseServiceTest extends TestCase
 
     public function test_consultar_chave_por_dps_resposta_sem_chave_lanca_excecao(): void
     {
-        $this->apiEndpoints->method('verificarDps')->willReturn('u');
+        $this->apiEndpoints->method('consultarDps')->willReturn('u');
         $this->apiConnector->method('get')->willReturn(['success' => true, 'status' => 200, 'data' => ['chaveAcesso' => 'curta']]);
 
         $this->expectException(ServiceException::class);
@@ -322,13 +239,56 @@ final class ConsultarNfseServiceTest extends TestCase
 
     public function test_consultar_chave_por_dps_falha_http_vira_service_exception(): void
     {
-        $this->apiEndpoints->method('verificarDps')->willReturn('u');
+        $this->apiEndpoints->method('consultarDps')->willReturn('u');
         $this->apiConnector->method('get')->willThrowException(new HttpException('Connection timeout', 504));
 
         $this->expectException(ServiceException::class);
         $this->expectExceptionMessage('Falha ao consultar a DPS: Connection timeout');
 
         $this->service->consultarChavePorDps(self::ID_DPS);
+    }
+
+    public function test_consultar_eventos_devolve_os_itens_como_a_sefin_envia(): void
+    {
+        $itens = [
+            ['chaveAcesso' => self::CHAVE_50, 'tipoEvento' => 101101, 'numeroPedidoRegistroEvento' => 1, 'arquivoXml' => 'codificado'],
+        ];
+        $this->validator->expects($this->once())->method('validate');
+        $this->apiEndpoints->expects($this->once())->method('consultarEventos')->with(self::CHAVE_50, '101101', 1)->willReturn('u');
+        $this->apiConnector->method('get')->willReturn(['success' => true, 'status' => 200, 'data' => ['tipoAmbiente' => 2, 'eventos' => $itens]]);
+
+        $this->assertSame($itens, $this->service->consultarEventos(self::CHAVE_50, '101101', 1));
+    }
+
+    public function test_consultar_eventos_404_devolve_lista_vazia(): void
+    {
+        $this->validator->method('validate');
+        $this->apiEndpoints->method('consultarEventos')->willReturn('u');
+        $this->apiConnector->method('get')->willReturn(['success' => false, 'status' => 404, 'data' => []]);
+
+        $this->assertSame([], $this->service->consultarEventos(self::CHAVE_50, '101101', 1));
+    }
+
+    public function test_consultar_eventos_outra_falha_nao_e_mascarada_como_nao_encontrado(): void
+    {
+        $this->validator->method('validate');
+        $this->apiEndpoints->method('consultarEventos')->willReturn('u');
+        $this->apiConnector->method('get')->willReturn(['success' => false, 'status' => 405, 'data' => ['message' => "The requested resource does not support http method 'GET'."]]);
+
+        $this->expectException(ServiceException::class);
+        $this->expectExceptionMessage('does not support http method');
+
+        $this->service->consultarEventos(self::CHAVE_50, '101101', 1);
+    }
+
+    public function test_consultar_eventos_recusa_tipo_invalido(): void
+    {
+        $this->validator->method('validate');
+        $this->apiConnector->expects($this->never())->method('get');
+
+        $this->expectException(ValidationException::class);
+
+        $this->service->consultarEventos(self::CHAVE_50, '1', 1);
     }
 
     /**

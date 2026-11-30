@@ -14,7 +14,6 @@ use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\DpsRequest;
 // 1. Configuração
 $config = [
     'tpAmb' => 2,              // 1=Produção, 2=Homologação
-    'prefeitura' => '3550308', // IBGE do município
 ];
 
 // 2. Certificado
@@ -111,7 +110,6 @@ $evento = new EventoRequest(
     cnpjAutor: '11444777000161',
     codigoMotivo: '9',             // 9 = Outros (no cancelamento)
     descricaoMotivo: 'Erro na emissão',
-    nSeqEvento: '1',
 );
 
 $response = $nfse->cancelar($evento);  // EventoResponse
@@ -134,9 +132,6 @@ $chave = $nfse->consultarChavePorDps('DPS355030821144477700016100001000000000000
 // string (chave de 50 posições) ou null se nenhuma NFS-e foi gerada com esse Id de DPS
 ```
 
-`consultarDpsPorChave()` está descontinuado: nunca funcionou, porque a SEFIN consulta a DPS pelo Id da DPS. Os dados da DPS de
-uma NFS-e vêm em `consultarPorChave()->dados['dps']`.
-
 ### 5. Consultar um evento (por exemplo, saber se a nota foi cancelada)
 
 ```php
@@ -145,9 +140,8 @@ $eventos = $nfse->consultarEventosProcessados('352606114447770001615500100000012
 // e xml (o XML assinado do evento, para guardar como comprovante).
 ```
 
-O tipo e o sequencial são obrigatórios: a SEFIN não lista eventos sem eles (`consultarEventos()`, descontinuado, esbarra nisso).
-O cancelamento é o tipo `101101` e só ocorre uma vez (sequencial 1). Uma nota substituída tem o evento `105102`, não o `101101`.
-A mesma resposta de `$nfse->cancelar()` já traz o evento em `$response->evento`.
+O tipo e o sequencial são obrigatórios: a SEFIN não lista eventos sem eles. O cancelamento é o tipo `101101` e só
+ocorre uma vez (sequencial 1). A mesma resposta de `$nfse->cancelar()` já traz o evento em `$response->evento`.
 
 ---
 

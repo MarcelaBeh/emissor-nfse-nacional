@@ -6,8 +6,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "000002",
@@ -16,8 +16,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "000003",
@@ -26,8 +26,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "000004",
@@ -36,8 +36,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "000005",
@@ -46,8 +46,18 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "000006",
+    "cst": "000",
+    "descricao": "Situações tributadas integralmente pelo IBS e CBS.realizadas por autônomo",
+    "validoParaNfse": true,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": false,
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "010001",
@@ -56,8 +66,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "010002",
@@ -66,8 +76,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "011001",
@@ -76,8 +86,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "011002",
@@ -86,8 +96,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "011003",
@@ -96,8 +106,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "011004",
@@ -106,8 +116,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "011005",
@@ -116,18 +126,18 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 30.0,
-    "pRedCBS": 30.0
+    "pRedIBS": 30,
+    "pRedCBS": 30
   },
   {
     "cClassTrib": "200001",
     "cst": "200",
-    "descricao": "Serviços de transporte de bens até as zonas de processamento de exportação e bens exportados a partir das zonas de processamento de exportação, observado o art. 103 da Lei Complementar n 214, de 2025.",
+    "descricao": "Serviços de transporte de bens até as zonas de processamento de exportação e bens exportados a partir das zonas de processamento de exportação, observado o art. 103 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200002",
@@ -136,8 +146,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200003",
@@ -146,8 +156,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200004",
@@ -156,8 +166,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200005",
@@ -166,8 +176,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200006",
@@ -176,8 +186,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200007",
@@ -186,8 +196,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200008",
@@ -196,8 +206,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200009",
@@ -206,8 +216,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200010",
@@ -216,8 +226,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200011",
@@ -226,8 +236,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200012",
@@ -236,8 +246,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200013",
@@ -246,8 +256,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200014",
@@ -256,8 +266,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200015",
@@ -266,18 +276,18 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200016",
     "cst": "200",
-    "descricao": "Prestação de serviços de pesquisa e desenvolvimento por Instituição Científica, Tecnológica e de Inovação (ICT) sem fins lucrativos para a administração pública direta, autarquias e fundações públicas ou para o contribuinte sujeito ao regime regular do IBS e da CBS, observado o disposto no art. 156  da Lei Complementar nº 214, de 2025.",
+    "descricao": "Prestação de serviços de pesquisa e desenvolvimento por Instituição Científica, Tecnológica e de Inovação (ICT) sem fins lucrativos para a administração pública direta, autarquias e fundações públicas ou para o contribuinte sujeito ao regime regular do IBS e da CBS, observado o disposto no art. 156 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200017",
@@ -286,8 +296,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200018",
@@ -296,8 +306,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200019",
@@ -306,8 +316,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200020",
@@ -316,8 +326,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200021",
@@ -326,8 +336,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200022",
@@ -336,8 +346,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200023",
@@ -346,8 +356,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200024",
@@ -356,8 +366,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200025",
@@ -366,8 +376,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 60,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200026",
@@ -376,8 +386,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 80.0,
-    "pRedCBS": 80.0
+    "pRedIBS": 80,
+    "pRedCBS": 80
   },
   {
     "cClassTrib": "200027",
@@ -386,8 +396,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 70.0,
-    "pRedCBS": 70.0
+    "pRedIBS": 70,
+    "pRedCBS": 70
   },
   {
     "cClassTrib": "200028",
@@ -396,8 +406,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200029",
@@ -406,8 +416,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200030",
@@ -416,8 +426,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200031",
@@ -426,8 +436,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200032",
@@ -436,8 +446,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200033",
@@ -446,8 +456,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200034",
@@ -456,8 +466,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200035",
@@ -466,8 +476,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200036",
@@ -476,8 +486,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200037",
@@ -486,8 +496,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200038",
@@ -496,8 +506,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200039",
@@ -506,28 +516,28 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200040",
     "cst": "200",
-    "descricao": "Fornec dos seguintes serv de comunic instit à admin púb direta, autarq e fund púb: serviços direcionados ao planej, criação, programação e manutenção de páginas eletrônicas da admin pública, ao monitor e gestão de suas redes sociais e à otimização de páginas e canais digitais para mecanismos de buscas e produção de mensagens, infográficos, painéis interativos e conteúdo institucional, serviços de relações com a imprensa, que reúnem estrat org para promover e reforçar a comunicação dos órgãos e das entidades contratantes com seus públicos de interesse, por meio da interação com prof da imprensa, e serviços de relações públicas, que compreendem o esforço de comunic planej, coeso e contínuo que tem por obj estab adequada percepção da atuação e dos obj instituc, a partir do estímulo à compreensão mútua e da manut de padrões de relac e fluxos de inf entre os órgãos e as entidades contrat e seus públicos de interesse, no País e no exterior, obs o art. 140 da Lei Compl nº 214, de 2025",
+    "descricao": "Fornecimento dos seguintes serviços de comunicação institucional à administração pública direta, autarquias e fundações públicas: serviços direcionados ao planejamento, criação, programação e manutenção de páginas eletrônicas da administração pública, ao monitoramento e gestão de suas redes sociais e à otimização de páginas e canais digitais para mecanismos de buscas e produção de mensagens, infográficos, painéis interativos e conteúdo institucional, serviços de relações com a imprensa, que reúnem estratégias organizacionais para promover e reforçar a comunicação dos órgãos e das entidades contratantes com seus públicos de interesse, por meio da interação com profissionais da imprensa, e serviços de relações públicas, que compreendem o esforço de comunicação planejado, coeso e contínuo que tem por objetivo estabelecer adequada percepção da atuação e dos objetivos institucionais, a partir do estímulo à compreensão mútua e da manutenção de padrões de relacionamento e fluxos de informação entre os órgãos e as entidades contratantes e seus públicos de interesse, no País e no exterior, observado o art. 140 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200041",
     "cst": "200",
-    "descricao": "Operações relacionadas às seguintes atividades desportivas: fornecimento de serviço de educação desportiva, classificado no código 1.2205.12.00 da NBS, e gestão e exploração do desporto por associações e clubes esportivos filiados ao órgão estadual ou federal responsável pela coordenação dos desportos, inclusive por meio de venda de ingressos para eventos desportivos, fornecimento oneroso ou não de bens e serviços, inclusive ingressos, por meio de programas de sócio-torcedor, cessão dos direitos desportivos dos atletas e transferência de atletas para outra entidade desportiva ou seu retorno à atividade em outra entidade desportiva, observado o art. 141 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Operações relacionadas às seguintes atividades desportivas: fornecimento de serviço de educação desportiva, classificado no código 1.2205.12.00 da NBS, observado o art. 141 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200042",
@@ -536,8 +546,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200043",
@@ -546,8 +556,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200044",
@@ -556,8 +566,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200045",
@@ -566,8 +576,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "200046",
@@ -576,8 +586,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 50.0,
-    "pRedCBS": 50.0
+    "pRedIBS": 50,
+    "pRedCBS": 50
   },
   {
     "cClassTrib": "200047",
@@ -586,8 +596,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 40.0,
-    "pRedCBS": 40.0
+    "pRedIBS": 40,
+    "pRedCBS": 40
   },
   {
     "cClassTrib": "200048",
@@ -596,8 +606,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 40.0,
-    "pRedCBS": 40.0
+    "pRedIBS": 40,
+    "pRedCBS": 40
   },
   {
     "cClassTrib": "200049",
@@ -606,8 +616,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 40.0,
-    "pRedCBS": 40.0
+    "pRedIBS": 40,
+    "pRedCBS": 40
   },
   {
     "cClassTrib": "200050",
@@ -616,8 +626,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 40.0,
-    "pRedCBS": 40.0
+    "pRedIBS": 40,
+    "pRedCBS": 40
   },
   {
     "cClassTrib": "200051",
@@ -626,8 +636,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 40.0,
-    "pRedCBS": 40.0
+    "pRedIBS": 40,
+    "pRedCBS": 40
   },
   {
     "cClassTrib": "200052",
@@ -636,18 +646,18 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 30.0,
-    "pRedCBS": 30.0
+    "pRedIBS": 30,
+    "pRedCBS": 30
   },
   {
     "cClassTrib": "200053",
     "cst": "200",
-    "descricao": "Fornecimento de medicamentos registrados na Anvisa, quando  classificados como soros ou vacinas, observado o art. 146 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Fornecimento de medicamentos registrados na Anvisa, quando classificados como soros ou vacinas, observado o art. 146 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
   },
   {
     "cClassTrib": "200054",
@@ -656,8 +666,28 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 100.0,
-    "pRedCBS": 100.0
+    "pRedIBS": 100,
+    "pRedCBS": 100
+  },
+  {
+    "cClassTrib": "200055",
+    "cst": "200",
+    "descricao": "Fornecimento dos serviços com redução de alíquota de 60% realizado por autônomo, observado o art. 128 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": true,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": false,
+    "pRedIBS": 60,
+    "pRedCBS": 60
+  },
+  {
+    "cClassTrib": "200056",
+    "cst": "200",
+    "descricao": "Fornecimento dos serviços com redução de alíquota de 30% realizado por autônomo, observado o art. 127 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": true,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": false,
+    "pRedIBS": 30,
+    "pRedCBS": 30
   },
   {
     "cClassTrib": "220001",
@@ -666,8 +696,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "220002",
@@ -676,8 +706,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "220003",
@@ -686,8 +716,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "221001",
@@ -696,8 +726,38 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "221002",
+    "cst": "221",
+    "descricao": "Incorporação imobiliária submetida ao regime especial de tributação, observado o art. 485 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": false,
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "221003",
+    "cst": "221",
+    "descricao": "Incorporação imobiliária submetida ao regime especial de tributação, observado o art. 485 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": false,
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "221004",
+    "cst": "221",
+    "descricao": "Alienação de imóvel decorrente de parcelamento do solo, observado o art. 486 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": false,
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "222001",
@@ -706,8 +766,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "400001",
@@ -716,8 +776,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "400002",
@@ -726,8 +786,28 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "400003",
+    "cst": "400",
+    "descricao": "Bagagens de viajantes e de tripulantes, acompanhadas ou desacompanhadas, observado o art. 94 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": false,
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "400004",
+    "cst": "400",
+    "descricao": "Remessas internacionais, observado o art. 94 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": false,
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410001",
@@ -736,8 +816,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410002",
@@ -746,18 +826,18 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410003",
     "cst": "410",
-    "descricao": "\"Doações que não tenham por objeto bens ou serviços que tenham permitido a apropriação de créditos pelo doador, observado o art. 6º da Lei Complementar nº 214, de 2025.\r\n\"",
+    "descricao": "Doações e amostras grátis que não tenham por objeto bens ou serviços que tenham permitido a apropriação de créditos pelo doador, observado o art. 6º da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410004",
@@ -766,8 +846,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410005",
@@ -776,8 +856,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410006",
@@ -786,8 +866,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410007",
@@ -796,8 +876,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410008",
@@ -806,8 +886,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410009",
@@ -816,8 +896,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410010",
@@ -826,8 +906,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410011",
@@ -836,8 +916,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410012",
@@ -846,8 +926,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410013",
@@ -856,8 +936,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410014",
@@ -866,8 +946,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410015",
@@ -876,8 +956,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410016",
@@ -886,8 +966,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410017",
@@ -896,8 +976,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410018",
@@ -906,8 +986,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410019",
@@ -916,8 +996,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410020",
@@ -926,8 +1006,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410021",
@@ -936,58 +1016,58 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410022",
     "cst": "410",
-    "descricao": "\"Consolidação da propriedade pelo credor de bens móveis ou imóveis que tenham sido objeto de garantia, observado o art. 200 da Lei Complementar nº 214, de 2025.\r\n\"",
+    "descricao": "Consolidação da propriedade pelo credor de bens móveis ou imóveis que tenham sido objeto de garantia, observado o art. 200 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410023",
     "cst": "410",
-    "descricao": "\"Alienação de bens móveis ou imóveis que tenham sido objeto de garantia constituída em favor de credor em que o prestador da garantia não seja contribuinte, observado o art. 200 da Lei Complementar nº 214, de 2025.\r\n\"",
+    "descricao": "Alienação de bens móveis ou imóveis que tenham sido objeto de garantia constituída em favor de credor em que o prestador da garantia não seja contribuinte, observado o art. 200 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410024",
     "cst": "410",
-    "descricao": "\"Consolidação da propriedade pelo grupo de consórcio de bem que tenha sido objeto de garantia, observado o art. 204 da Lei Complementar nº 214, de 2025.\r\n\"",
+    "descricao": "Consolidação da propriedade pelo grupo de consórcio de bem que tenha sido objeto de garantia, observado o art. 204 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410025",
     "cst": "410",
-    "descricao": "\"Alienação de bem que tenha sido objeto de garantia constituída em favor do grupo de consórcio em que o prestador da garantia não seja contribuinte, observado o art. 204 da Lei Complementar nº 214, de 2025.\r\n\"",
+    "descricao": "Alienação de bem que tenha sido objeto de garantia constituída em favor do grupo de consórcio em que o prestador da garantia não seja contribuinte, observado o art. 204 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410026",
     "cst": "410",
-    "descricao": "\"Doações sem contraprestação em benefício do doador, com anulação de crédito apropriados pelo doador referente ao fornecimento doado, observado o art. 6º da Lei Complementar nº 214, de 2025.\r\n\"",
+    "descricao": "Doações e amostras grátis sem contraprestação em benefício do doador, com anulação de crédito apropriados pelo doador referente ao fornecimento doado, observado o art. 6º da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410027",
@@ -996,18 +1076,18 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410028",
     "cst": "410",
     "descricao": "Operações com bens imóveis realizadas por pessoas físicas não consideradas contribuintes do regime regular do IBS e da CBS, observado o art. 251 da Lei Complementar nº 214, de 2025.",
-    "validoParaNfse": true,
+    "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410029",
@@ -1016,8 +1096,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410030",
@@ -1026,8 +1106,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410031",
@@ -1036,8 +1116,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410032",
@@ -1046,8 +1126,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410033",
@@ -1056,28 +1136,48 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410034",
     "cst": "410",
     "descricao": "Fundos de investimento cujo patrimônio seja constituído exclusivamente por aplicações em participações societárias, certificados, direitos, títulos, valores mobiliários e demais ativos financeiros permitidos pela Comissão de Valores Mobiliários, observado o art. 26 da Lei Complementar nº 214, de 2025.",
-    "validoParaNfse": true,
+    "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410035",
     "cst": "410",
-    "descricao": "Fornecimento realizado por nanoempreendedor, observado o art. 226 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Fornecimento realizado por nanoempreendedor, observado o art. 26 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "410036",
+    "cst": "410",
+    "descricao": "Descontos financeiros em nota fatura, observado o art. 12 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": false,
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "410037",
+    "cst": "410",
+    "descricao": "Importação os bens materiais sem incidência de IBS e CBS, observado o art. 66 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": false,
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "410999",
@@ -1086,8 +1186,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "510001",
@@ -1096,8 +1196,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": true,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "515001",
@@ -1106,8 +1206,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": true,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 60.0,
-    "pRedCBS": 60.0
+    "pRedIBS": 60,
+    "pRedCBS": 60
   },
   {
     "cClassTrib": "550001",
@@ -1116,8 +1216,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550002",
@@ -1126,8 +1226,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550003",
@@ -1136,8 +1236,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550004",
@@ -1146,8 +1246,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550005",
@@ -1156,28 +1256,28 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550006",
     "cst": "550",
-    "descricao": "Regimes de Permanência Temporária, observado o art. 88 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Regimes de Permanência Temporária com suspensão total, observado o art. 88 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550007",
     "cst": "550",
-    "descricao": "Regimes de Aperfeiçoamento, observado o art. 90 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Regimes de Aperfeiçoamento (Recof), observado o art. 90 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550008",
@@ -1186,8 +1286,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550009",
@@ -1196,8 +1296,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550010",
@@ -1206,8 +1306,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550011",
@@ -1216,8 +1316,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550012",
@@ -1226,8 +1326,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550013",
@@ -1236,18 +1336,18 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550014",
     "cst": "550",
-    "descricao": "Zona de Processamento de Exportação, observado os arts. 99, 100 e 102 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Zona de Processamento de Exportação, observado os arts. 99 e 100 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550015",
@@ -1256,8 +1356,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550016",
@@ -1266,18 +1366,18 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550017",
     "cst": "550",
-    "descricao": "Regime Tributário para Incentivo à Atividade Econômica Naval – Renaval, observado o art. 107 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Fornecimentos de embarcações registradas ou pré-registradas no Registro Especial Brasileiro - REB para incorporação ao ativo imobilizado de adquirente sujeito ao regime regular do IBS e da CBS, observado o art. 107 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550018",
@@ -1286,8 +1386,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550019",
@@ -1296,8 +1396,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550020",
@@ -1306,28 +1406,28 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550021",
     "cst": "550",
-    "descricao": "\"Fornecimento de produtos agropecuários in natura para contribuinte do regime regular que promova industrialização destinada a exportação, observado o art. 82 da Lei Complementar nº 214, de 2025.\r\n\"",
+    "descricao": "Fornecimento de produtos agropecuários in natura para contribuinte do regime regular que promova industrialização destinada a exportação, observado o art. 82 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550022",
     "cst": "550",
-    "descricao": "Regime Especial de Incentivos para a Produção de Hidrogênio de Baixa Emissão de Carbono (Rehidro),  observado o art. 106 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Regime Especial de Incentivos para a Produção de Hidrogênio de Baixa Emissão de Carbono (Rehidro), observado o art. 106 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "550023",
@@ -1336,8 +1436,68 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": true,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "550024",
+    "cst": "550",
+    "descricao": "Importações e nas aquisições no mercado interno de máquinas, equipamentos e veículos destinados a utilização nas atividades de que trata o inciso IIIdo art. 107 efetuadas para incorporação a seu ativo imobilizado, observado o art. 107 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": true,
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "550025",
+    "cst": "550",
+    "descricao": "Importações e nas aquisições no mercado interno de matérias-primas, produtos intermediários, partes, peças e componentes para utilização na construção, conservação, modernização e reparo de embarcações pré-registradas ou registradas no REB, observado o art. 107 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": true,
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "550026",
+    "cst": "550",
+    "descricao": "Regimes de admissão temporária com suspensão total do pagamento dos tributos durante o período de sua permanência na Zona Franca de Manaus, observado o art. 89 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": true,
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "550027",
+    "cst": "550",
+    "descricao": "Regimes de Aperfeiçoamento (Drawback), observado o art. 90 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": true,
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "550028",
+    "cst": "550",
+    "descricao": "Regimes de Aperfeiçoamento (Admissão temporária), observado o art. 90 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": true,
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "550029",
+    "cst": "550",
+    "descricao": "Zona de Processamento de Exportação, observado os art. 102 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": true,
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "620001",
@@ -1346,8 +1506,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "620002",
@@ -1356,8 +1516,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "620003",
@@ -1366,8 +1526,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "620004",
@@ -1376,8 +1536,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "620005",
@@ -1386,8 +1546,8 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "620006",
@@ -1396,8 +1556,18 @@
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
+  },
+  {
+    "cClassTrib": "620007",
+    "cst": "620",
+    "descricao": "Perecimento, deteriorização, roubo, furto ou extravio no regime monofásico sem estorno de crédito, observado o art. 47 da Lei Complementar nº 214, de 2025.",
+    "validoParaNfse": false,
+    "permiteDiferimento": false,
+    "exigeGrupoTributacaoRegular": false,
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "800001",
@@ -1406,8 +1576,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "800002",
@@ -1416,48 +1586,48 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "810001",
     "cst": "810",
-    "descricao": "Crédito presumido sobre o valor apurado nos fornecimentos a partir da Zona Franca de Manaus, observado o art. 450 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Crédito presumido de IBS sobre o valor apurado nos fornecimentos a partir da Zona Franca de Manaus, observado o art. 450 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "811001",
     "cst": "811",
-    "descricao": "\"Anulação de crédito proporcional ao valor das operações imunes e isentas, observado o art. 51 da Lei Complementar nº 214, de 2025.\r\n\"",
+    "descricao": "Anulação de crédito proporcional ao valor das operações imunes e isentas, observado o art. 51 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "811002",
     "cst": "811",
-    "descricao": "\"Débitos de notas fiscais não processadas na apuração, observado o art. 45 da Lei Complementar nº 214, de 2025.\r\n\"",
+    "descricao": "Débitos de notas fiscais não processadas na apuração, observado o art. 45 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "811003",
     "cst": "811",
-    "descricao": "\"Débitos apurados após o desenquadramento do regime Simples Nacional, observado o art. 41 da Lei Complementar nº 214, de 2025.\r\n\"",
+    "descricao": "Débitos apurados após o desenquadramento do regime Simples Nacional, observado o art. 41 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "820001",
@@ -1466,8 +1636,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "820002",
@@ -1476,8 +1646,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "820003",
@@ -1486,8 +1656,8 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "820004",
@@ -1496,28 +1666,28 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "820005",
     "cst": "820",
-    "descricao": "Documento com informações de alienação de bens imóveis, mas com tributação realizada por outro meio,, observado o art. 254 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Documento com informações de alienação de bens imóveis, mas com tributação realizada por outro meio, observado o art. 254 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "820006",
     "cst": "820",
-    "descricao": "\"Documento com informações de fornecimento de serviços de exploração de via, mas com tributação realizada por outro meio, observado o art. 11 da Lei Complementar nº 214, de 2025.\r\n\"",
+    "descricao": "Documento com informações de fornecimento de serviços de exploração de via, mas com tributação realizada por outro meio, observado o art. 11 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "820007",
@@ -1526,37 +1696,37 @@
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "820008",
     "cst": "820",
-    "descricao": "Documento com informações de fornecimento, mas com tributação realizada em fatura anterior, observado o art. 10 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Documento com informações de fornecimento de serviço continuado, mas com tributação realizada em fatura anterior, observado o art. 10 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "820009",
     "cst": "820",
-    "descricao": "Cobrança relativa a fornecimentos declarados em outro documento, observado o art. 60 da Lei Complementar nº 214, de 2025.",
+    "descricao": "Fornecimentos declarados e tributados em outro documento, observado o art. 60 da Lei Complementar nº 214, de 2025.",
     "validoParaNfse": true,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   },
   {
     "cClassTrib": "830001",
     "cst": "830",
-    "descricao": "Documento com  exclusão da base de cálculo da CBS e do IBS refrente à energia elétrica fornecida pela distribuidora à unidade consumidora, conforme  Art 28, parágrafos 3° e 4°.",
+    "descricao": "Documento com exclusão da base de cálculo da CBS e do IBS refrente à energia elétrica fornecida pela distribuidora à unidade consumidora, conforme Art 28, parágrafos 3° e 4°.",
     "validoParaNfse": false,
     "permiteDiferimento": false,
     "exigeGrupoTributacaoRegular": false,
-    "pRedIBS": 0.0,
-    "pRedCBS": 0.0
+    "pRedIBS": 0,
+    "pRedCBS": 0
   }
 ]

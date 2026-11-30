@@ -61,11 +61,8 @@ class ApiConnector implements ApiConnectorInterface
     private function resolveBaseUrl(): string
     {
         $ambiente = $this->config->getTipoAmbiente();
-        $tipo = $this->config->getTipoApi();
 
-        $key = "{$tipo}_" . ($ambiente->isProducao() ? 'producao' : 'homologacao');
-
-        return $this->config->getUrl($key);
+        return $this->config->getUrl($ambiente->isProducao() ? 'sefin_producao' : 'sefin_homologacao');
     }
 
     /**
@@ -103,8 +100,8 @@ class ApiConnector implements ApiConnectorInterface
         $body = $response['body'];
         $status = $response['status'];
 
-        // A resposta 201 de POST /nfse traz o XML da NFS-e e, ao lado dele, `alertas[]`. Ao trocar o JSON pelo XML
-        // decodificado os alertas se perderiam, então eles são guardados à parte.
+        // A resposta 201 de POST /nfse traz o XML da NFS-e e, ao lado dele, `alertas[]`. Ao trocar o
+        // JSON pelo XML decodificado os alertas se perderiam, então eles são guardados à parte.
         $alertas = null;
 
         if (is_string($body) && str_contains($body, 'nfseXmlGZipB64')) {

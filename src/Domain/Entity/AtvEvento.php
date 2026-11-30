@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MarcelaBeh\EmissorNfseNacional\Domain\Entity;
 
+use MarcelaBeh\EmissorNfseNacional\Domain\ValueObject\CodigoMunicipio;
+
 class AtvEvento
 {
     private ?string $identificacaoEvento;
@@ -15,6 +17,7 @@ class AtvEvento
         private \DateTimeImmutable $dataFim,
         ?string $identificacaoEvento = null,
         ?IbsCbsEnderecoObra $endereco = null,
+        private ?CodigoMunicipio $cMun = null,
     ) {
         $preenchidos = 0;
         if ($identificacaoEvento !== null) {
@@ -47,6 +50,11 @@ class AtvEvento
     public function getDataFim(): \DateTimeImmutable
     {
         return $this->dataFim;
+    }
+
+    public function getCMun(): ?CodigoMunicipio
+    {
+        return $this->cMun;
     }
 
     public function getIdentificacaoEvento(): ?string

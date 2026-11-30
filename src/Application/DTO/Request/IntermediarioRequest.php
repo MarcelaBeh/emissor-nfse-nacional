@@ -6,10 +6,14 @@ namespace MarcelaBeh\EmissorNfseNacional\Application\DTO\Request;
 
 final readonly class IntermediarioRequest
 {
+    /**
+     * Quando o intermediário é o emitente da DPS (`tpEmit` 3), ele é identificado só por CNPJ ou CPF e o
+     * nome (`razaoSocial` nulo) e o endereço não são enviados (RN E0295 e E0291).
+     */
     public function __construct(
         public ?string $documento,
         public bool $isCnpj,
-        public string $razaoSocial,
+        public ?string $razaoSocial,
         public ?string $telefone,
         public ?string $email,
         public ?string $logradouro,

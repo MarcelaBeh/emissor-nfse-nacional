@@ -13,7 +13,7 @@ class Intermediario
 {
     public function __construct(
         private Cnpj|Cpf|null $documento,
-        private string $razaoSocial,
+        private ?string $razaoSocial,
         private ?string $inscricaoMunicipal,
         private ?Telefone $telefone,
         private ?Email $email,
@@ -27,8 +27,13 @@ class Intermediario
 
     private function validate(): void
     {
-        if (empty($this->razaoSocial)) {
-            throw new \InvalidArgumentException('Razão social do intermediário é obrigatória');
+        // O nome é omitido quando o próprio intermediário emite a DPS (tpEmit = 3, RN E0295).
+        if ($this->razaoSocial === null) {
+            return;
+        }
+
+        if ($this->razaoSocial === '') {
+            throw new \InvalidArgumentException('Razão social do intermediário não pode ser vazia');
         }
 
         if (mb_strlen($this->razaoSocial, 'UTF-8') > 150) {
@@ -62,7 +67,7 @@ class Intermediario
         return $this->documento;
     }
 
-    public function getRazaoSocial(): string
+    public function getRazaoSocial(): ?string
     {
         return $this->razaoSocial;
     }

@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace MarcelaBeh\EmissorNfseNacional\Domain\Entity;
 
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\FinalidadeNfse;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\IndicadorDestinacao;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\MotivoEmissaoTI;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAmbiente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\VersaoSchema;
-use MarcelaBeh\EmissorNfseNacional\Domain\ValueObject\ChaveAcesso;
+use MarcelaBeh\EmissorNfseNacional\Domain\Service\DpsIdService;
 use MarcelaBeh\EmissorNfseNacional\Domain\ValueObject\CodigoMunicipio;
 
 class Dps
 {
-    private ?ChaveAcesso $chaveAcesso = null;
+    private ?string $idDps = null;
 
     public function __construct(
         private TipoAmbiente $tipoAmbiente,
@@ -26,13 +28,15 @@ class Dps
         private CodigoMunicipio $codigoMunicipioEmissor,
         private Prestador $prestador,
         private Servico $servico,
+        private IndicadorDestinacao $indDest,
         private ?Tomador $tomador = null,
+        private ?IbsCbsDest $dest = null,
         private VersaoSchema $versao = VersaoSchema::V1_01,
         private ?Intermediario $intermediario = null,
         private ?Substituicao $substituicao = null,
         private ?IbsCbsInfo $ibscbs = null,
         private ?MotivoEmissaoTI $cMotivoEmisTI = null,
-        private ?ChaveAcesso $chNFSeRej = null,
+        private FinalidadeNfse $finNFSe = FinalidadeNfse::REGULAR,
     ) {
         $this->validate();
     }
@@ -47,56 +51,44 @@ class Dps
             throw new \InvalidArgumentException('Série da DPS deve ser maior que zero');
         }
 
-        if ($this->cMotivoEmisTI === null && $this->tipoEmissao !== TipoEmitente::PRESTADOR) {
-            throw new \InvalidArgumentException('cMotivoEmisTI é obrigatório quando o emitente é Tomador ou Intermediário');
+        if ($this->serie > 89999) {
+            throw new \InvalidArgumentException('Série da DPS deve ser no máximo 89999 (TSSerieDPS)');
         }
 
-        if ($this->chNFSeRej !== null && $this->cMotivoEmisTI !== MotivoEmissaoTI::REJEICAO_NFSE_PRESTADOR) {
-            throw new \InvalidArgumentException('chNFSeRej só é permitido quando cMotivoEmisTI = 4 (rejeição de NFS-e do prestador)');
+        // RN E0029 e E0031: o motivo só existe, e só pode ser a importação de serviço, quando o emitente
+        // não é o prestador.
+        if ($this->tipoEmissao === TipoEmitente::PRESTADOR && $this->cMotivoEmisTI !== null) {
+            throw new \InvalidArgumentException('cMotivoEmisTI não pode ser informado quando o emitente é o Prestador');
         }
 
-        if ($this->chNFSeRej === null && $this->cMotivoEmisTI === MotivoEmissaoTI::REJEICAO_NFSE_PRESTADOR) {
-            throw new \InvalidArgumentException('chNFSeRej é obrigatório quando cMotivoEmisTI = 4 (rejeição de NFS-e do prestador)');
+        if ($this->tipoEmissao !== TipoEmitente::PRESTADOR && $this->cMotivoEmisTI !== MotivoEmissaoTI::IMPORTACAO_SERVICO) {
+            throw new \InvalidArgumentException('cMotivoEmisTI deve ser 1 (importação de serviço) quando o emitente é Tomador ou Intermediário');
+        }
+
+        // O emitente que não é o prestador é identificado pelo próprio grupo (RN E1282 e E1285).
+        if ($this->tipoEmissao === TipoEmitente::TOMADOR && $this->tomador === null) {
+            throw new \InvalidArgumentException('O tomador deve ser informado quando é o emitente da DPS');
+        }
+
+        if ($this->tipoEmissao === TipoEmitente::INTERMEDIARIO && $this->intermediario === null) {
+            throw new \InvalidArgumentException('O intermediário deve ser informado quando é o emitente da DPS');
         }
     }
 
     /**
-     * Gera (uma única vez) os dados do identificador `infDPS/@Id` (TSIdDPS): município (7), tipo de
-     * inscrição (1), inscrição federal (14), série (5) e número (15), mais 8 zeros de preenchimento.
-     * Não é uma chave de acesso de NFS-e: esta só existe depois da autorização.
+     * Gera (uma única vez) o identificador `infDPS/@Id` conforme TSIdDPS: "DPS" + município (7)
+     * + tipo de inscrição (1) + inscrição federal (14) + série (5) + número (15) = 45 posições.
+     * Aceita CNPJ alfanumérico e completa o CPF com zeros à esquerda.
      */
-    public function gerarChaveAcesso(): ChaveAcesso
+    public function gerarIdDps(): string
     {
-        if ($this->chaveAcesso !== null) {
-            return $this->chaveAcesso;
-        }
-
-        $documento = $this->prestador->getDocumento();
-        if ($documento === null) {
-            throw new \RuntimeException('Prestador sem CNPJ/CPF não pode gerar chave de acesso');
-        }
-
-        $docStr = $documento->__toString();
-        $tpInsc = strlen($docStr) === 14 ? '2' : '1';
-        // TSIdDPS: a inscrição federal ocupa 14 posições; o CPF (11) é completado com zeros à esquerda.
-        $docStr = str_pad($docStr, 14, '0', STR_PAD_LEFT);
-
-        $codigo = sprintf(
-            '%s%s%s%05d%015d00000000',
-            $this->codigoMunicipioEmissor->getCodigo(),
-            $tpInsc,
-            $docStr,
-            $this->serie,
-            $this->numero
-        );
-
-        $this->chaveAcesso = new ChaveAcesso($codigo);
-        return $this->chaveAcesso;
+        return $this->idDps ??= (new DpsIdService())->generate($this);
     }
 
-    public function getChaveAcesso(): ?ChaveAcesso
+    /** Identificador da DPS, ou null enquanto gerarIdDps() não foi chamado. */
+    public function getIdDps(): ?string
     {
-        return $this->chaveAcesso;
+        return $this->idDps;
     }
 
     public function getTipoAmbiente(): TipoAmbiente
@@ -149,6 +141,16 @@ class Dps
         return $this->tomador;
     }
 
+    public function getIndDest(): IndicadorDestinacao
+    {
+        return $this->indDest;
+    }
+
+    public function getDest(): ?IbsCbsDest
+    {
+        return $this->dest;
+    }
+
     public function getServico(): Servico
     {
         return $this->servico;
@@ -179,8 +181,8 @@ class Dps
         return $this->cMotivoEmisTI;
     }
 
-    public function getChNFSeRej(): ?ChaveAcesso
+    public function getFinNFSe(): FinalidadeNfse
     {
-        return $this->chNFSeRej;
+        return $this->finNFSe;
     }
 }

@@ -21,11 +21,6 @@ class Evento implements EventoInterface
         private ?string $cpfAutor = null,
         private ?string $codigoMotivo = null,
         private ?string $descricaoMotivo = null,
-        private ?string $nSeqEvento = null,
-        private ?int $ambGer = null,
-        private ?\DateTimeImmutable $dhProc = null,
-        private ?string $nDFSe = null,
-        private ?string $chSubstituta = null,
         private ?string $cpfAgTrib = null,
         private ?string $nProcAdm = null,
         private ?string $xProcAdm = null,
@@ -50,12 +45,12 @@ class Evento implements EventoInterface
             throw new \InvalidArgumentException('Informar apenas CNPJ Autor ou CPF Autor, não ambos');
         }
 
-        if ($this->tipo->needsChSubstituta() && empty($this->chSubstituta)) {
-            throw new \InvalidArgumentException('Chave da NFS-e substituta (chSubstituta) é obrigatória para substituição');
-        }
-
-        if (!empty($this->chSubstituta) && preg_match('/^[0-9]{50}$/', $this->chSubstituta) !== 1) {
-            throw new \InvalidArgumentException('chSubstituta deve ter 50 dígitos numéricos');
+        // A SEFIN registra o cancelamento por substituição ao receber a DPS substituta (grupo subst). O pedido de evento
+        // enviado pelo emitente é recusado (E1861, confirmado em produção restrita).
+        if ($this->tipo === TipoEvento::SUBSTITUICAO) {
+            throw new \InvalidArgumentException(
+                'O cancelamento por substituição não é um pedido de evento (E1861): emita a NFS-e substituta com o grupo subst na DPS'
+            );
         }
     }
 
@@ -107,31 +102,6 @@ class Evento implements EventoInterface
     public function getDescricaoMotivo(): ?string
     {
         return $this->descricaoMotivo;
-    }
-
-    public function getNSeqEvento(): ?string
-    {
-        return $this->nSeqEvento;
-    }
-
-    public function getAmbGer(): ?int
-    {
-        return $this->ambGer;
-    }
-
-    public function getDhProc(): ?\DateTimeImmutable
-    {
-        return $this->dhProc;
-    }
-
-    public function getNDFSe(): ?string
-    {
-        return $this->nDFSe;
-    }
-
-    public function getChSubstituta(): ?string
-    {
-        return $this->chSubstituta;
     }
 
     public function getCpfAgTrib(): ?string

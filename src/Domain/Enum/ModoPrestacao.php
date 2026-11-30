@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace MarcelaBeh\EmissorNfseNacional\Domain\Enum;
 
+/**
+ * TSModoPrestacao. A NT 009 v1.01 (item 2.12) trocou o significado dos valores 3 e 4 e incluiu o 5.
+ */
 enum ModoPrestacao: string
 {
     case DESCONHECIDO = '0';
     case TRANSFRONTEIRICO = '1';
     case CONSUMO_BRASIL = '2';
-    case PRESENCA_COMERCIAL_EXTERIOR = '3';
-    case MOVIMENTO_TEMPORARIO_PF = '4';
+    case MOVIMENTO_TEMPORARIO_PF = '3';
+    case CONSUMO_EXTERIOR = '4';
+    case CONSUMO_CONCOMITANTE = '5';
 
     public function descricao(): string
     {
@@ -18,8 +22,9 @@ enum ModoPrestacao: string
             self::DESCONHECIDO => 'Desconhecido (tipo não informado na nota de origem)',
             self::TRANSFRONTEIRICO => 'Transfronteiriço',
             self::CONSUMO_BRASIL => 'Consumo no Brasil',
-            self::PRESENCA_COMERCIAL_EXTERIOR => 'Presença Comercial no Exterior',
             self::MOVIMENTO_TEMPORARIO_PF => 'Movimento Temporário de Pessoas Físicas',
+            self::CONSUMO_EXTERIOR => 'Consumo no Exterior',
+            self::CONSUMO_CONCOMITANTE => 'Consumo concomitante no território nacional e exterior',
         };
     }
 

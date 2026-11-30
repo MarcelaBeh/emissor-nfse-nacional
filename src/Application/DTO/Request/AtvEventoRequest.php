@@ -10,6 +10,7 @@ final readonly class AtvEventoRequest
         public ?string $descricao = null,
         public ?string $dataInicio = null,
         public ?string $dataFim = null,
+        public ?string $codigoMunicipio = null,
         public ?string $identificacaoEvento = null,
         public ?EnderecoRequest $endereco = null,
     ) {

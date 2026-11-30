@@ -31,7 +31,6 @@ final class EventoValidatorTest extends TestCase
             cnpjAutor: '12345678000195',
             codigoMotivo: '1',
             descricaoMotivo: 'Cancelamento de teste',
-            nSeqEvento: '1',
         );
 
         $this->validator->validate($request);
@@ -49,11 +48,10 @@ final class EventoValidatorTest extends TestCase
             tipoAmbiente: 2,
             cnpjAutor: '12345678000195',
             codigoMotivo: '1',
-            nSeqEvento: '1',
         );
 
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('Chave da NFSe deve ter exatamente 50 dígitos numéricos');
+        $this->expectExceptionMessage('Chave da NFSe deve ter 50 posições');
 
         $this->validator->validate($request);
     }
@@ -67,7 +65,6 @@ final class EventoValidatorTest extends TestCase
             versaoAplicacao: '1.0.0',
             tipoAmbiente: 2,
             cnpjAutor: '12345678000195',
-            nSeqEvento: '1',
         );
 
         $this->expectException(ValidationException::class);
@@ -88,7 +85,6 @@ final class EventoValidatorTest extends TestCase
             cnpjAutor: '12345678000195',
             codigoMotivo: '1',
             descricaoMotivo: 'Erro',
-            nSeqEvento: '1',
         );
 
         $this->expectException(ValidationException::class);
@@ -99,7 +95,7 @@ final class EventoValidatorTest extends TestCase
 
     public function test_cancelamento_sem_descricao_throws_para_qualquer_codigo(): void
     {
-        // Cancelamento (TE101101): xMotivo é minOccurs=1 no XSD → sempre obrigatório,
+        // Cancelamento (TE101101): xMotivo é minOccurs=1 no XSD, sempre obrigatório,
         // mesmo com código 1 (não só no "Outros"). Provado por schemaValidate.
         $request = new EventoRequest(
             tipoEvento: '101101',
@@ -109,7 +105,6 @@ final class EventoValidatorTest extends TestCase
             tipoAmbiente: 2,
             cnpjAutor: '12345678000195',
             codigoMotivo: '1',
-            nSeqEvento: '1',
         );
 
         $this->expectException(ValidationException::class);
@@ -131,7 +126,6 @@ final class EventoValidatorTest extends TestCase
                 tipoAmbiente: 2,
                 cnpjAutor: '12345678000195',
                 codigoMotivo: $codigo,
-                chSubstituta: '99345678901234567890123456789012345678901234567890',
             );
 
             try {
@@ -155,7 +149,6 @@ final class EventoValidatorTest extends TestCase
             cnpjAutor: '12345678000195',
             codigoMotivo: '1',
             descricaoMotivo: 'Erro na emissao da nota',
-            nSeqEvento: '1',
         );
 
         $this->validator->validate($request);

@@ -96,43 +96,6 @@ class ConsultarNfseService
     }
 
     /**
-     * @deprecated desde a 2.4.0. Nunca funcionou: a SEFIN consulta a DPS pelo Id da DPS e devolve a chave da NFS-e,
-     *             não o contrário. Use `consultarChavePorDps()`; os dados da DPS de uma NFS-e vêm em
-     *             `consultarPorChave()->dados['dps']`.
-     *
-     * @return array<string, mixed>
-     */
-    public function consultarDpsPorChave(string $chave): array
-    {
-        try {
-            $this->validator->validate(new ConsultaRequest($chave));
-
-            $endpoint = $this->apiEndpoints->consultarDps($chave);
-            $response = $this->apiConnector->get($endpoint);
-
-            if (!$response['success']) {
-                return ['erro' => 'DPS não encontrada'];
-            }
-
-            $data = $response['data'];
-
-            if (is_string($data)) {
-                return json_decode($data, true) ?? ['dados' => $data];
-            }
-
-            return $data ?? [];
-
-        } catch (HttpException $e) {
-            $this->logger->error('Falha HTTP ao consultar DPS: {msg}', ['msg' => $e->getMessage()]);
-            throw new ServiceException(
-                "Falha ao consultar DPS: {$e->getMessage()}",
-                0,
-                $e
-            );
-        }
-    }
-
-    /**
      * Descobre a chave de acesso da NFS-e gerada a partir de uma DPS (`GET dps/{id}`).
      *
      * @param string $idDps Id da DPS (TSIdDPS): "DPS" + 42 dígitos
@@ -145,8 +108,7 @@ class ConsultarNfseService
         $this->validarIdDps($idDps);
 
         try {
-            // GET e HEAD usam o mesmo caminho, dps/{id}
-            $response = $this->apiConnector->get($this->apiEndpoints->verificarDps($idDps));
+            $response = $this->apiConnector->get($this->apiEndpoints->consultarDps($idDps));
         } catch (HttpException $e) {
             $this->logger->error('Falha HTTP ao consultar a DPS: {msg}', ['msg' => $e->getMessage()]);
             throw new ServiceException("Falha ao consultar a DPS: {$e->getMessage()}", 0, $e);
@@ -164,11 +126,11 @@ class ConsultarNfseService
 
         $data = $response['data'] ?? null;
         $chave = is_array($data) ? ($data['chaveAcesso'] ?? null) : null;
-        if (!is_string($chave) || preg_match('/^[0-9]{50}$/', $chave) !== 1) {
+        if (!is_string($chave) || !ChaveAcesso::isValida($chave)) {
             throw new ServiceException('Resposta da SEFIN sem a chave de acesso da NFS-e');
         }
 
-        return $chave;
+        return (new ChaveAcesso($chave))->getChave();
     }
 
     public function verificarDpsExiste(string $id): bool
@@ -186,40 +148,24 @@ class ConsultarNfseService
     }
 
     /**
-     * @deprecated desde a 2.4.0. A SEFIN só consulta eventos por tipo e sequencial: sem eles responde 405, que este
-     *             método mascara como "Eventos não encontrados". Use `consultarEventosProcessados()`.
+     * Consulta um evento já registrado e devolve os itens como a SEFIN os envia (`chaveAcesso`, `tipoEvento`,
+     * `numeroPedidoRegistroEvento`, `dataHoraRecebimento` e `arquivoXml`, este ainda codificado). Para o evento já
+     * lido, use `consultarEventosProcessados()`.
      *
-     * @return array<int, array<string, mixed>>|array<string, mixed>
+     * O tipo e o sequencial são obrigatórios: a SEFIN não tem listagem sem eles (`GET .../eventos` responde 405).
+     *
+     * @return list<array<string, mixed>> vazia se a SEFIN responde 404
+     * @throws ValidationException se a chave, o tipo ou o sequencial forem inválidos
+     * @throws ServiceException para qualquer outra falha da SEFIN
      */
-    public function consultarEventos(string $chave, ?string $tipoEvento = null, ?int $sequencial = null): array
+    public function consultarEventos(string $chave, string $tipoEvento, int $sequencial): array
     {
-        try {
-            $this->validator->validate(new ConsultaRequest($chave));
-
-            $endpoint = $this->apiEndpoints->consultarEventos($chave, $tipoEvento, $sequencial);
-            $response = $this->apiConnector->get($endpoint);
-
-            if (!$response['success']) {
-                return ['erro' => 'Eventos não encontrados'];
-            }
-
-            $data = $response['data'];
-            return is_string($data) ? json_decode($data, true) ?? [] : $data ?? [];
-
-        } catch (HttpException $e) {
-            $this->logger->error('Falha HTTP ao consultar eventos: {msg}', ['msg' => $e->getMessage()]);
-            throw new ServiceException(
-                "Falha ao consultar eventos: {$e->getMessage()}",
-                0,
-                $e
-            );
-        }
+        return $this->buscarEventos($chave, $tipoEvento, $sequencial);
     }
 
     /**
      * Consulta um evento já registrado e devolve o evento processado lido do XML que a SEFIN envia (`arquivoXml`).
      *
-     * O tipo e o sequencial são obrigatórios: a SEFIN não tem listagem sem eles (`GET .../eventos` responde 405).
      * Quando não há evento com esse tipo e sequencial a SEFIN responde 404 sem mensagem, e o 404 também vale para uma
      * chave que não existe, então os dois casos devolvem lista vazia.
      *
@@ -228,6 +174,27 @@ class ConsultarNfseService
      * @throws ServiceException para qualquer outra falha da SEFIN ou se o XML de um evento não puder ser lido
      */
     public function consultarEventosProcessados(string $chave, string $tipoEvento, int $sequencial): array
+    {
+        $eventos = [];
+        foreach ($this->buscarEventos($chave, $tipoEvento, $sequencial) as $item) {
+            $arquivo = $item['arquivoXml'] ?? null;
+            if (!is_string($arquivo) || $arquivo === '') {
+                throw new ServiceException('Evento devolvido pela SEFIN sem o campo arquivoXml');
+            }
+            try {
+                $eventos[] = $this->eventoXmlParser->parse(GzipBase64Decoder::decode($arquivo));
+            } catch (\RuntimeException $e) {
+                throw new ServiceException("Não foi possível ler o evento devolvido pela SEFIN: {$e->getMessage()}", 0, $e);
+            }
+        }
+
+        return $eventos;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function buscarEventos(string $chave, string $tipoEvento, int $sequencial): array
     {
         $this->validator->validate(new ConsultaRequest($chave));
 
@@ -258,20 +225,7 @@ class ConsultarNfseService
         $data = $response['data'] ?? null;
         $itens = is_array($data) && is_array($data['eventos'] ?? null) ? $data['eventos'] : [];
 
-        $eventos = [];
-        foreach ($itens as $item) {
-            $arquivo = is_array($item) ? ($item['arquivoXml'] ?? null) : null;
-            if (!is_string($arquivo) || $arquivo === '') {
-                throw new ServiceException('Evento devolvido pela SEFIN sem o campo arquivoXml');
-            }
-            try {
-                $eventos[] = $this->eventoXmlParser->parse(GzipBase64Decoder::decode($arquivo));
-            } catch (\RuntimeException $e) {
-                throw new ServiceException("Não foi possível ler o evento devolvido pela SEFIN: {$e->getMessage()}", 0, $e);
-            }
-        }
-
-        return $eventos;
+        return array_values(array_filter($itens, 'is_array'));
     }
 
     private function validarIdDps(string $id): void

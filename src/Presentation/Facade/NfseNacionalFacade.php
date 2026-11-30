@@ -42,7 +42,7 @@ class NfseNacionalFacade
      * @param LoggerInterface $logger logger dos serviços. Padrão: NullLogger (sem saída). Para
      *        rastreabilidade em produção sem vazar dados sensíveis, passe um SanitizedLogger.
      * @throws CertificateExpiredException se o certificado estiver vencido. A proximidade de
-     *         vencimento não é verificada pela lib — cabe ao integrador monitorá-la.
+     *         vencimento não é verificada pela lib; cabe ao integrador monitorá-la.
      */
     public static function create(
         Configuration|array $config,
@@ -74,18 +74,6 @@ class NfseNacionalFacade
     }
 
     /**
-     * @deprecated desde a 2.4.0. Nunca funcionou: a SEFIN consulta a DPS pelo Id da DPS e devolve a chave da NFS-e. Use
-     *             `consultarChavePorDps()`; os dados da DPS de uma NFS-e vêm em `consultarPorChave()->dados['dps']`.
-     *
-     * @return array<string, mixed>
-     * @throws ServiceException se a comunicação com a API falhar
-     */
-    public function consultarDpsPorChave(string $chave): array
-    {
-        return $this->consultarNfseService->consultarDpsPorChave($chave);
-    }
-
-    /**
      * Descobre a chave de acesso da NFS-e gerada a partir de uma DPS, pelo Id da DPS ("DPS" + 42 dígitos). Devolve null
      * se nenhuma NFS-e foi gerada com esse Id.
      *
@@ -110,24 +98,17 @@ class NfseNacionalFacade
     }
 
     /**
-     * Consulta os eventos registrados para uma NFS-e.
+     * Consulta um evento já registrado e devolve os itens como a SEFIN os envia (com o `arquivoXml` ainda codificado).
+     * O tipo e o sequencial são obrigatórios, porque a SEFIN não lista eventos sem eles. Para o evento já lido, use
+     * `consultarEventosProcessados()`.
      *
-     * @deprecated desde a 2.4.0. A SEFIN só consulta eventos por tipo e sequencial; sem eles responde 405, que aqui vira
-     *             "Eventos não encontrados". Use `consultarEventosProcessados()`.
-     *
-     * @return array<int, mixed>
+     * @return list<array<string, mixed>> vazia se a SEFIN não encontrar o evento
+     * @throws ValidationException se a chave, o tipo ou o sequencial forem inválidos
      * @throws ServiceException se a comunicação com a API falhar
      */
-    public function consultarEventos(
-        string $chave,
-        ?string $tipoEvento = null,
-        ?int $sequencial = null
-    ): array {
-        return array_values($this->consultarNfseService->consultarEventos(
-            $chave,
-            $tipoEvento,
-            $sequencial
-        ));
+    public function consultarEventos(string $chave, string $tipoEvento, int $sequencial): array
+    {
+        return $this->consultarNfseService->consultarEventos($chave, $tipoEvento, $sequencial);
     }
 
     /**

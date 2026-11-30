@@ -13,7 +13,7 @@ class Tomador
 {
     public function __construct(
         private Cnpj|Cpf|null $documento,
-        private string $razaoSocial,
+        private ?string $razaoSocial,
         private ?Telefone $telefone,
         private ?Email $email,
         private ?Endereco $endereco,
@@ -27,8 +27,13 @@ class Tomador
 
     private function validate(): void
     {
-        if (empty($this->razaoSocial)) {
-            throw new \InvalidArgumentException('Razão social do tomador é obrigatória');
+        // O nome é omitido quando o próprio tomador emite a DPS (tpEmit = 2, RN E0225).
+        if ($this->razaoSocial === null) {
+            return;
+        }
+
+        if ($this->razaoSocial === '') {
+            throw new \InvalidArgumentException('Razão social do tomador não pode ser vazia');
         }
 
         if (mb_strlen($this->razaoSocial, 'UTF-8') > 150) {
@@ -62,7 +67,7 @@ class Tomador
         return $this->documento;
     }
 
-    public function getRazaoSocial(): string
+    public function getRazaoSocial(): ?string
     {
         return $this->razaoSocial;
     }

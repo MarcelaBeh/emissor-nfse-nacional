@@ -10,6 +10,7 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Prestador;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Servico;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Tomador;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\TribFederal;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\IndicadorDestinacao;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\RegimeTributario;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAmbiente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
@@ -72,7 +73,7 @@ final class DpsXmlBuilderNt007Test extends TestCase
     public function test_piscofins_sem_cst_lanca_excecao(): void
     {
         // CST é obrigatório no grupo piscofins (TCTribOutrosPisCofins). Informar pAliqPis
-        // sem CST não pode gerar <piscofins> sem CST — a lib falha alto.
+        // sem CST não pode gerar <piscofins> sem CST - a lib falha alto.
         $tribFederal = new TribFederal(
             pisCofinsAliquotaPis: 1.65, // sem pisCofinsCst
         );
@@ -150,6 +151,7 @@ final class DpsXmlBuilderNt007Test extends TestCase
             dataCompetencia: new \DateTimeImmutable('2026-06-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: IndicadorDestinacao::TOMADOR,
             prestador: new Prestador(
                 documento: new Cnpj('11444777000161'),
                 inscricaoMunicipal: '123456',
@@ -168,7 +170,7 @@ final class DpsXmlBuilderNt007Test extends TestCase
             ),
             servico: $servico ?? $this->createServico('indTotTrib', tribFederal: $tribFederal),
         );
-        $dps->gerarChaveAcesso();
+        $dps->gerarIdDps();
 
         return $dps;
     }

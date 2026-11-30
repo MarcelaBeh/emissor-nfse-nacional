@@ -9,6 +9,7 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Endereco;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Prestador;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Servico;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Tomador;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\IndicadorDestinacao;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\RegimeTributario;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAmbiente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
@@ -53,12 +54,12 @@ final class DpsIdServiceTest extends TestCase
 
     public function test_generate_large_numbers(): void
     {
-        $dps = $this->createDpsWithCnpj('11444777000161', 99999, 999999999999999);
+        $dps = $this->createDpsWithCnpj('11444777000161', 89999, 999999999999999);
 
         $id = $this->service->generate($dps);
 
         $this->assertSame(45, strlen($id));
-        $this->assertStringContainsString('99999', $id);
+        $this->assertStringContainsString('89999', $id);
         $this->assertStringContainsString('999999999999999', $id);
     }
 
@@ -73,6 +74,7 @@ final class DpsIdServiceTest extends TestCase
             dataCompetencia: new \DateTimeImmutable('2025-01-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: IndicadorDestinacao::TOMADOR,
             prestador: $this->createPrestadorWithCnpj($cnpj),
             tomador: $this->createTomador(),
             servico: $this->createServico(),
@@ -90,6 +92,7 @@ final class DpsIdServiceTest extends TestCase
             dataCompetencia: new \DateTimeImmutable('2025-01-01'),
             tipoEmissao: TipoEmitente::PRESTADOR,
             codigoMunicipioEmissor: new CodigoMunicipio('3550308'),
+            indDest: IndicadorDestinacao::TOMADOR,
             prestador: $this->createPrestadorWithCpf($cpf),
             tomador: $this->createTomador(),
             servico: $this->createServico(),
@@ -151,6 +154,7 @@ final class DpsIdServiceTest extends TestCase
     public function test_inscricao_federal_do_cnpj_mantem_as_14_posicoes(): void
     {
         $this->assertSame(['2', '11444777000161'], DpsIdService::inscricaoFederal(true, '11444777000161'));
+        $this->assertSame(['2', '12ABC34501DE35'], DpsIdService::inscricaoFederal(true, '12ABC34501DE35'));
     }
 
     public function test_inscricao_federal_do_cpf_completa_com_zeros_a_esquerda(): void

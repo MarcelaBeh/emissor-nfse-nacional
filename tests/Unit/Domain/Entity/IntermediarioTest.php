@@ -146,7 +146,7 @@ final class IntermediarioTest extends TestCase
     public function test_create_empty_razao_social_throws(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Razão social do intermediário é obrigatória');
+        $this->expectExceptionMessage('Razão social do intermediário não pode ser vazia');
 
         new Intermediario(
             documento: null,
@@ -156,6 +156,20 @@ final class IntermediarioTest extends TestCase
             email: null,
             endereco: $this->createEnderecoNacional(),
         );
+    }
+
+    public function test_razao_social_ausente_e_admitida_quando_o_intermediario_e_o_emitente(): void
+    {
+        $intermediario = new Intermediario(
+            documento: new Cnpj('11444777000161'),
+            razaoSocial: null,
+            inscricaoMunicipal: null,
+            telefone: null,
+            email: null,
+            endereco: null,
+        );
+
+        $this->assertNull($intermediario->getRazaoSocial());
     }
 
     public function test_create_razao_social_exceeds_150_chars_throws(): void

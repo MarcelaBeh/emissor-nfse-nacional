@@ -21,7 +21,7 @@ final class ApiConnectorTest extends TestCase
         $http = $this->createMock(HttpClientInterface::class);
         $http->method('post')->willReturn($resposta);
 
-        return new ApiConnector(new Configuration(['tpAmb' => 2, 'prefeitura' => '3550308']), $http);
+        return new ApiConnector(new Configuration(['tpAmb' => 2]), $http);
     }
 
     private function gzipB64(string $xml): string

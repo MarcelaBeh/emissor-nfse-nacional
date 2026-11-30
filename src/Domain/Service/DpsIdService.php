@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace MarcelaBeh\EmissorNfseNacional\Domain\Service;
 
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Dps;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
 
 /**
  * Domain Service para geração do identificador da DPS.
@@ -34,14 +35,20 @@ final readonly class DpsIdService
     public function generate(Dps $dps): string
     {
         $codigoMunicipio = $dps->getCodigoMunicipioEmissor()->getCodigo();
-        $prestador = $dps->getPrestador();
 
-        if ($prestador->getCnpj() !== null) {
-            [$tipoInscricao, $inscricaoFederal] = self::inscricaoFederal(true, $prestador->getCnpj()->getNumero());
-        } elseif ($prestador->getCpf() !== null) {
-            [$tipoInscricao, $inscricaoFederal] = self::inscricaoFederal(false, $prestador->getCpf()->getNumero());
+        // A inscrição federal do Id é a do emitente da DPS: o prestador, o tomador ou o intermediário.
+        $emitente = match ($dps->getTipoEmitente()) {
+            TipoEmitente::PRESTADOR => $dps->getPrestador(),
+            TipoEmitente::TOMADOR => $dps->getTomador(),
+            TipoEmitente::INTERMEDIARIO => $dps->getIntermediario(),
+        };
+
+        if ($emitente?->getCnpj() !== null) {
+            [$tipoInscricao, $inscricaoFederal] = self::inscricaoFederal(true, $emitente->getCnpj()->getNumero());
+        } elseif ($emitente?->getCpf() !== null) {
+            [$tipoInscricao, $inscricaoFederal] = self::inscricaoFederal(false, $emitente->getCpf()->getNumero());
         } else {
-            throw new \RuntimeException('Prestador deve ter CNPJ ou CPF para gerar Id da DPS');
+            throw new \RuntimeException('O emitente deve ter CNPJ ou CPF para gerar o Id da DPS');
         }
 
         $serie = str_pad((string) $dps->getSerie(), 5, '0', STR_PAD_LEFT);

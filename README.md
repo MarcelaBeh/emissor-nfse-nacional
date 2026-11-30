@@ -33,7 +33,7 @@ use NFePHP\Common\Certificate;
 $certificado = Certificate::readPfx(file_get_contents($caminhoCertificado), $senha);
 
 // 2. Criar configuração
-$config = ConfigFactory::createHomologacao('codigo-ibge-municipio');
+$config = ConfigFactory::createHomologacao();
 
 // 3. Criar facade (aceita Configuration|array - sem cast)
 $nfse = NfseNacionalFacade::create($config, $certificado);
@@ -114,15 +114,14 @@ src/
 - `consultarPorChave(string)` → `NfseResponse|null`
 - `consultarChavePorDps(string idDps)`: devolve a chave da NFS-e gerada (`string|null`)
 - `cancelar(EventoRequest)` → `EventoResponse`
+- `consultarEventos(string chave, string tipo, int sequencial)`: devolve os itens da SEFIN (`array`)
 - `consultarEventosProcessados(string chave, string tipo, int sequencial)`: devolve `list<EventoProcessado>`
-
-`consultarDpsPorChave()` e `consultarEventos()` estão descontinuados desde a 2.4.0 (veja o CHANGELOG).
 
 ## ⚠️ Avisos Importantes
 
-### Configuração do Município
+### Configuração
 
-A variável `prefeitura` deve receber o **código IBGE do município** (7 dígitos), conforme especificação dos XSDs da NFSe (ABRASF).
+A configuração exige apenas `tpAmb` (1 produção, 2 homologação). Toda emissão passa pela SEFIN Nacional, então não há mais parâmetro de município: o `prefeitura` das versões anteriores foi removido.
 
 ### Encoding XML
 
@@ -147,13 +146,6 @@ Os códigos (`E0617`, `E1860`, ...) e suas descrições vêm da própria SEFIN. 
 - Indisponibilidade do ambiente de homologação
 
 ## 🤝 Créditos e Agradecimentos
-
-Este projeto é uma **reestruturação completa** com Clean Architecture do projeto original.
-
-### 📦 Projeto Original
-- **Repositório:** [hadder/nfse-nacional](https://github.com/Rainzart/nfse-nacional)
-- **Autor:** Fernando Friedrich ([@fernando-friedrich](https://github.com/Rainzart))
-- **Contribuição:** Base inicial e compreensão das regras de negócio NFSe Nacional
 
 ### 🔐 Dependências
 - **NFePHP/sped-common** - Manipulação de certificados digitais A1/A3 e assinatura XML

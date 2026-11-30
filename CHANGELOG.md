@@ -9,6 +9,81 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [v3.0.0-rc.1] - 2026-11-30
+
+**Pré-lançamento da 3.0.0. BREAKING.** Adequação à NT 009 v1.01 (releases 1 e 2), esquemas de produção restrita de
+24/11/2026 (`esquemas-xsd-producao-restrita-20261124`). O XML novo **não é compatível com o leiaute de produção atual
+(NT 004)**, nem o antigo com o novo. O cronograma do gov.br prevê a produção em 07/12/2026, sujeito a alteração: quem emite
+em produção deve permanecer na linha 2.x até a virada. O Composer não instala este pré-lançamento por padrão; para testar
+na produção restrita, use `composer require marcelabeh/emissor-nfse-nacional:^3.0@RC`. Faltam a tabela de `cIndOp` e os
+condomínios (release 3), previstos para a `3.0.0`.
+
+### Alterado
+- Leiaute da DPS: `finNFSe` obrigatório em `infDPS` (`DpsRequest::$finNFSe`, padrão `"0"`); `CST` e `cClassTrib` sobem para
+  `valores/trib`; o grupo `gIBSCBS` é omitido nos CSTs com `ind_gIBSCBS` igual a 0 (`IbsCbsRequest::$informarGIBSCBS` força
+  ou suprime); `cIndOp` opcional; série de 1 a 89999.
+- Resposta da NFS-e: `vCalcDR` vira `vCalcAjusteBCISSQN`, `vCalcReeRepRes` vira `vCalcAjusteBCIBSCBS` e entra
+  `vCalcAjusteBCLocImoveis`. O `IbscbsResponseValidator` aplica as RNs novas.
+- CNPJ alfanumérico em `Cnpj`, `ChaveAcesso`, `Dps::gerarIdDps()` e nos validadores. O `Id` da DPS vem do `DpsIdService`.
+- `indDest` e `dest` saem de `IbsCbsRequest` e vão para `DpsRequest`. O `indDest` é obrigatório em toda DPS, sem valor
+  padrão (E0908 e E0910).
+- `comExt`: sai `valorServicoMoeda`; entram `numeroFatura`, `valorFatura` e `numeroContratoCambio`; `nDI` e `nRE` viram
+  `numeroDeclaracaoUnicaImportacao` (15 posições) e `numeroDeclaracaoUnicaExportacao` (14). Em `ModoPrestacao`, os valores
+  3 e 4 mudaram de significado (3 é movimento temporário de pessoas físicas, 4 é consumo no exterior) e entrou o 5.
+- Tabela `cClassTrib` atualizada para o IT 2025.002 v1.71 (173 classificações): entram `000006`, `200055` e `200056`;
+  `410028` e `410034` deixam de valer em NFS-e. Os CSTs com `ind_gIBSCBS` igual a 0 são 400, 410, 620, 800, 810, 811 e 820,
+  não só os três que a NT cita.
+
+### Adicionado
+- `vAjusteBC` (`ServicoRequest::$documentosAjusteBc`, enum `TipoAjusteBC`), operações com imóveis (`IbsCbsImovelRequest`
+  reestruturado) e `IbsCbsRequest::$bensMoveis`.
+- Código da RN oficial nas mensagens de validação.
+- `ServicoRequest::$valorAjusteBcIbsCbsComExt` (`vAjusteBCIBSCBSComExt`, E0500 e E0501), `AtvEventoRequest::$codigoMunicipio`
+  (`cMun` do evento, E0393 e E0394) e `verCalcIBSCBS` na NFS-e lida.
+- Validações locais da release 2: `atvEvento` obrigatório no item 12 e no subitem 17.10 e proibido nos demais, salvo
+  99.01.01 (E0390 e E0392); `nDUIMP` e `nDUE` conforme `movTempBens` (E0352, E0354 e E0356); grupo `imovel` conforme o
+  `cIndOp` (E0928 e E0932); `cIndOp` restrito em águas marítimas (E0915).
+- Emissão pelo tomador ou pelo intermediário (importação de serviço, `tipoEmissao` 2 e 3), provada na produção restrita.
+  `PrestadorRequest` aceita NIF e endereço no exterior (`codigoPais`, `codigoPostalExterior`, `nomeCidadeExterior`,
+  `estadoProvinciaExterior`) e `codigoMunicipio` opcional; `TomadorRequest` e `IntermediarioRequest` aceitam `razaoSocial`
+  nulo, porque o emitente não informa nome nem endereço. Regras E0029, E0031, E0086, E0109, E0112, E0114, E0122, E0124,
+  E0129, E0142, E0179, E0222, E0224, E0225, E0236, E0280, E0284, E0291, E0295, E0320, E0331, E0531, E0650 e E0652.
+
+### Corrigido
+- O `Id` da DPS e a conferência da chave substituída (E0042) usam a inscrição federal do emitente (prestador, tomador ou
+  intermediário), e não sempre a do prestador.
+- `vAjusteBC`: os tipos 101, 103, 104 e 199 exigem documento fiscal, não `docOutro` (E0479), e `docFiscalOutro` só vale
+  para documentos anteriores a 2026 (E0476).
+
+### Removido
+- `ServicoRequest::$valorRecebido` (`vReceb`), que a SEFIN recusa em qualquer emissão (E0424), e `DpsRequest::$chNFSeRej`,
+  que a E0034 proíbe.
+- `DocDedRed`, `IbsCbsReeRepRes`, `IbsCbsDocumentoReeRepRes` e `TipoReembolsoRepasseRessarcimento`, com os DTOs de request:
+  substituídos por `vAjusteBC`. Os tipos de ajuste 1, 3 e 4 foram extintos pela NT.
+- `Dps::gerarChaveAcesso()` e `getChaveAcesso()` (use `gerarIdDps()` e `getIdDps()`) e `Presentation\Factory\DpsFactory`,
+  descontinuada na v2.3.2.
+- `storage/prefeituras.json` e o parâmetro `prefeitura`: toda emissão passa pela SEFIN Nacional.
+- `consultarDpsPorChave()` (use `consultarChavePorDps()`) e os campos `nSeqEvento`, `ambGer`, `dhProc`, `nDFSe` e
+  `chSubstituta` do `EventoRequest`, todos descontinuados na 2.4.0.
+
+### Migração
+- Troque `documentosDeducao` e `reeRepRes` por `documentosAjusteBc`, sem mapeamento automático (exige `vTotDoc`,
+  `vAjusteAplic` e um comprobatório: `dFeNacional`, `docFiscalOutro` ou `docOutro`).
+- Mova `finNFSe`, `indDest` e `dest` de `IbsCbsRequest` para `DpsRequest`.
+- Em `comExterior`, troque os campos renomeados e revise os valores 3 e 4 de `modoPrestacao`. Informe `nDUIMP` quando
+  `movTempBens` for 2 e `nDUE` quando for 3; com `movTempBens` 1, nenhum dos dois.
+- Retire `valorRecebido` e `chNFSeRej`. O prestador emitente (`tipoEmissao` 1) só se identifica por CNPJ ou CPF (E0112 e
+  E0114); a importação de serviço usa `tipoEmissao` 2 ou 3 com `cMotivoEmisTI` 1.
+- Informe `atvEvento` nos serviços do item 12 e do subitem 17.10 e retire-o dos demais (exceto 99.01.01).
+- Reescreva `imovel`: `cMun` é obrigatório; `inscImobFisc`, `cCIB` e o endereço passam para cada unidade.
+- CNPJ alfanumérico no request: maiúsculas e sem máscara.
+- Tire `prefeitura` da configuração e o município de `ConfigFactory` (`createDefault('3550308', 2)` vira `createDefault(2)`).
+- Tire `nSeqEvento`, `ambGer`, `dhProc`, `nDFSe` e `chSubstituta` do `EventoRequest`.
+- `consultarEventos()` passa a exigir tipo e sequencial, devolve a lista de itens da SEFIN e lança `ServiceException`
+  em vez de `['erro' => ...]`.
+
+---
+
 ## [v2.4.0] - 2026-11-24
 
 ### Adicionado
@@ -378,7 +453,8 @@ Ajustes de leiaute confirmados pela **NT-007 SE/CGNFS-e v1.0**.
 - Facade `NfseNacionalFacade` para uso simplificado
 - PHPStan level 8 configurado (0 erros)
 
-[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.1...HEAD
+[v3.0.0-rc.1]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.4.0...v3.0.0-rc.1
 [v2.4.0]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.2...v2.4.0
 [v2.3.2]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.1...v2.3.2
 [v2.3.1]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.0...v2.3.1
