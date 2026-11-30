@@ -572,6 +572,7 @@ class DpsValidator
         $this->validateAtvEvento($s, $errors);
         $this->validateInfoCompl($s, $request->tipoEmissao, $errors);
         $this->validateAjusteBC($s, $errors);
+        $this->validateAjusteBcIbsCbsComExt($request, $errors);
         $this->validateTribMun($s, $errors);
         $this->validateTribFed($s, $errors);
         $this->validateTotTrib($s, $errors);
@@ -705,10 +706,16 @@ class DpsValidator
             $errors[] = 'tpMoeda deve ter 3 dígitos numéricos (TSCodMoeda)';
         }
 
-        if ($ce->valorServicoMoeda === null) {
-            $errors[] = 'vServMoeda é obrigatório (TSDec15V2)';
-        } elseif ($ce->valorServicoMoeda <= 0) {
-            $errors[] = 'vServMoeda deve ser maior que zero (TSDec15V2)';
+        if ($ce->numeroFatura !== null && !preg_match('/^[0-9]{1,20}$/', $ce->numeroFatura)) {
+            $errors[] = 'nFatura deve ter 1 a 20 dígitos numéricos (TSNumFatura)';
+        }
+
+        if ($ce->valorFatura !== null && ($ce->valorFatura < 0 || $ce->valorFatura > 999999999999999.99)) {
+            $errors[] = 'vFatura deve estar entre 0 e 999999999999999.99 (TSDec15V2)';
+        }
+
+        if ($ce->numeroContratoCambio !== null && !preg_match('/^[0-9]{1,20}$/', $ce->numeroContratoCambio)) {
+            $errors[] = 'nContCambio deve ter 1 a 20 dígitos numéricos (TSNumContCambio)';
         }
 
         if ($ce->mecanismoApoioPrestador === null) {
@@ -729,12 +736,12 @@ class DpsValidator
             $errors[] = 'movTempBens inválido (TSMovTempBens)';
         }
 
-        if ($ce->numeroDeclaracaoImportacao !== null && (mb_strlen($ce->numeroDeclaracaoImportacao, 'UTF-8') < 1 || mb_strlen($ce->numeroDeclaracaoImportacao, 'UTF-8') > 12)) {
-            $errors[] = 'nDI deve ter 1 a 12 caracteres (TSNumDocImport)';
+        if ($ce->numeroDeclaracaoUnicaImportacao !== null && mb_strlen($ce->numeroDeclaracaoUnicaImportacao, 'UTF-8') !== 15) {
+            $errors[] = 'nDUIMP deve ter 15 caracteres (TSNumDUIMP)';
         }
 
-        if ($ce->numeroRegistroExportacao !== null && (mb_strlen($ce->numeroRegistroExportacao, 'UTF-8') < 1 || mb_strlen($ce->numeroRegistroExportacao, 'UTF-8') > 12)) {
-            $errors[] = 'nRE deve ter 1 a 12 caracteres (TSNumRegExport)';
+        if ($ce->numeroDeclaracaoUnicaExportacao !== null && mb_strlen($ce->numeroDeclaracaoUnicaExportacao, 'UTF-8') !== 14) {
+            $errors[] = 'nDUE deve ter 14 caracteres (TSNumDUE)';
         }
 
         if ($ce->enviarMDIC === null) {
@@ -772,6 +779,19 @@ class DpsValidator
 
         if (!empty($ae->dataInicio) && !empty($ae->dataFim) && $ae->dataInicio > $ae->dataFim) {
             $errors[] = 'dtIni não pode ser posterior a dtFim';
+        }
+
+        if ($ae->codigoMunicipio !== null) {
+            if (!preg_match('/^[0-9]{7}$/', $ae->codigoMunicipio)) {
+                $errors[] = 'cMun do evento deve ter 7 dígitos numéricos (TSCodMunIBGE)';
+            }
+            if (!str_starts_with($s->codigoTributacao, '1213') && !str_starts_with($s->codigoTributacao, '1710')) {
+                $errors[] = 'E0393: é permitido informar o código do município da atividade/evento somente se o código de '
+                    . 'tributação nacional pertencer aos subitens 12.13 ou 17.10';
+            }
+            if ($s->codigoMunicipioPrestacao !== null && $ae->codigoMunicipio === $s->codigoMunicipioPrestacao) {
+                $errors[] = 'E0394: o código do município da atividade/evento deve ser diverso do local da prestação (cLocPrestacao)';
+            }
         }
 
         $hasId = $ae->identificacaoEvento !== null && $ae->identificacaoEvento !== '';
@@ -876,6 +896,33 @@ class DpsValidator
 
         if ($ic->infoComplementar !== null && (mb_strlen($ic->infoComplementar, 'UTF-8') < 1 || mb_strlen($ic->infoComplementar, 'UTF-8') > 2000)) {
             $errors[] = 'xInfComp deve ter 1 a 2000 caracteres (TSDescInfCompl)';
+        }
+    }
+
+    /**
+     * @param array<string> $errors
+     */
+    private function validateAjusteBcIbsCbsComExt(DpsRequest $request, array &$errors): void
+    {
+        $s = $request->servico;
+        $valor = $s->valorAjusteBcIbsCbsComExt;
+        if ($valor === null) {
+            return;
+        }
+
+        if (abs($valor) > 999999999999999.99) {
+            $errors[] = 'vAjusteBCIBSCBSComExt excede 15 dígitos inteiros (TSDec15V2Neg)';
+        }
+
+        $exportacao = $request->tipoEmissao === 1 && $s->tribISSQN === TributacaoIssqn::EXPORTACAO->value;
+        $importacao = in_array($request->tipoEmissao, [2, 3], true) && $s->tribISSQN === TributacaoIssqn::OPERACAO_TRIBUTAVEL->value;
+        if (!$exportacao && !$importacao) {
+            $errors[] = 'E0500: não é permitido informar vAjusteBCIBSCBSComExt quando não se tratar de importação ou exportação '
+                . 'de serviços (tpEmit = 1 com tribISSQN = 3, ou tpEmit = 2 ou 3 com tribISSQN = 1)';
+        }
+
+        if ($valor < 0 && round(abs($valor), 2) > round($s->valorServicos, 2)) {
+            $errors[] = 'E0501: o valor absoluto de vAjusteBCIBSCBSComExt deve ser menor ou igual a vServ';
         }
     }
 
@@ -1308,7 +1355,7 @@ class DpsValidator
         }
 
         // ind_gIBSCBS (NT 009, item 2.16): sem grupo de tributação, cIndOp e gIBSCBS são vedados
-        // (RN E0859 e E0960/E0961); com grupo, cIndOp é obrigatório (RN E0860).
+        // (RN E0859 e E0961); com grupo, cIndOp é obrigatório (RN E0860).
         $temGrupoTributacao = $req->informarGIBSCBS ?? !in_array($req->cst, IbsCbsInfo::CST_SEM_GRUPO_TRIBUTACAO, true);
         $temCIndOp = $req->cIndOp !== null && $req->cIndOp !== '';
 

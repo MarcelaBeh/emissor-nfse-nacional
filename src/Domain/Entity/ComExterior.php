@@ -10,13 +10,15 @@ class ComExterior
         private int $modoPrestacao,
         private int $vinculoPrestador,
         private string $codigoMoeda,
-        private float $valorServicoMoeda,
         private string $mecanismoApoioPrestador,
         private string $mecanismoApoioTomador,
         private string $movimentacaoTemporaria,
         private string $enviarMDIC,
-        private ?string $numeroDeclaracaoImportacao = null,
-        private ?string $numeroRegistroExportacao = null,
+        private ?string $numeroFatura = null,
+        private ?float $valorFatura = null,
+        private ?string $numeroDeclaracaoUnicaImportacao = null,
+        private ?string $numeroDeclaracaoUnicaExportacao = null,
+        private ?string $numeroContratoCambio = null,
     ) {
     }
 
@@ -35,9 +37,14 @@ class ComExterior
         return $this->codigoMoeda;
     }
 
-    public function getValorServicoMoeda(): float
+    public function getNumeroFatura(): ?string
     {
-        return $this->valorServicoMoeda;
+        return $this->numeroFatura;
+    }
+
+    public function getValorFatura(): ?float
+    {
+        return $this->valorFatura;
     }
 
     public function getMecanismoApoioPrestador(): string
@@ -60,13 +67,18 @@ class ComExterior
         return $this->enviarMDIC;
     }
 
-    public function getNumeroDeclaracaoImportacao(): ?string
+    public function getNumeroDeclaracaoUnicaImportacao(): ?string
     {
-        return $this->numeroDeclaracaoImportacao;
+        return $this->numeroDeclaracaoUnicaImportacao;
     }
 
-    public function getNumeroRegistroExportacao(): ?string
+    public function getNumeroDeclaracaoUnicaExportacao(): ?string
     {
-        return $this->numeroRegistroExportacao;
+        return $this->numeroDeclaracaoUnicaExportacao;
+    }
+
+    public function getNumeroContratoCambio(): ?string
+    {
+        return $this->numeroContratoCambio;
     }
 }

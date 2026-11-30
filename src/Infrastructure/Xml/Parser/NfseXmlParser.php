@@ -64,6 +64,7 @@ class NfseXmlParser
             'xNBS'            => $this->getDirectChildValue($infNfse, 'xNBS'),
             'verAplic'        => $this->getDirectChildValue($infNfse, 'verAplic'),
             'ambienteGerador' => $this->getDirectChildValue($infNfse, 'ambGer'),
+            'verCalcIBSCBS'   => $this->getDirectChildValue($infNfse, 'verCalcIBSCBS'),
             'tpEmis'          => $this->getDirectChildValue($infNfse, 'tpEmis'),
             'procEmi'         => $this->getDirectChildValue($infNfse, 'procEmi'),
             'codigoStatus'    => $this->getDirectChildValue($infNfse, 'cStat'),
@@ -292,13 +293,15 @@ class NfseXmlParser
                 'mdPrestacao' => $this->getNodeValue($comExtNode, 'mdPrestacao'),
                 'vincPrest'   => $this->getNodeValue($comExtNode, 'vincPrest'),
                 'tpMoeda'     => $this->getNodeValue($comExtNode, 'tpMoeda'),
-                'vServMoeda'  => $this->getNodeValue($comExtNode, 'vServMoeda'),
+                'nFatura'     => $this->getNodeValue($comExtNode, 'nFatura'),
+                'vFatura'     => $this->getNodeValue($comExtNode, 'vFatura'),
                 'mecAFComexP' => $this->getNodeValue($comExtNode, 'mecAFComexP'),
                 'mecAFComexT' => $this->getNodeValue($comExtNode, 'mecAFComexT'),
                 'movTempBens' => $this->getNodeValue($comExtNode, 'movTempBens'),
-                'nDI'         => $this->getNodeValue($comExtNode, 'nDI'),
-                'nRE'         => $this->getNodeValue($comExtNode, 'nRE'),
+                'nDUIMP'      => $this->getNodeValue($comExtNode, 'nDUIMP'),
+                'nDUE'        => $this->getNodeValue($comExtNode, 'nDUE'),
                 'mdic'        => $this->getNodeValue($comExtNode, 'mdic'),
+                'nContCambio' => $this->getNodeValue($comExtNode, 'nContCambio'),
             ];
         }
 
@@ -417,6 +420,7 @@ class NfseXmlParser
             'xNome'    => $this->getNodeValue($atvEvento, 'xNome'),
             'dtIni'    => $this->getNodeValue($atvEvento, 'dtIni'),
             'dtFim'    => $this->getNodeValue($atvEvento, 'dtFim'),
+            'cMun'     => $this->getNodeValue($atvEvento, 'cMun'),
             'idAtvEvt' => $this->getNodeValue($atvEvento, 'idAtvEvt'),
             'end'      => $endEvento,
         ];
@@ -467,12 +471,13 @@ class NfseXmlParser
             }
         }
 
-        // TCInfoAjusteBC: choice opcional pAjusteBCISSQN | vAjusteBCISSQN, seguido de documentos
+        // TCInfoAjusteBC: choice opcional pAjusteBCISSQN | vAjusteBCISSQN, documentos e vAjusteBCIBSCBSComExt
         $vAjusteBC = null;
         if ($vAjusteBCNode !== null) {
             $vAjusteBC = [
                 'pAjusteBCISSQN' => $this->getNodeValue($vAjusteBCNode, 'pAjusteBCISSQN'),
                 'vAjusteBCISSQN' => $this->getNodeValue($vAjusteBCNode, 'vAjusteBCISSQN'),
+                'vAjusteBCIBSCBSComExt' => $this->getNodeValue($vAjusteBCNode, 'vAjusteBCIBSCBSComExt'),
             ];
         }
 

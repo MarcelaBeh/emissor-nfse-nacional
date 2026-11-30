@@ -1267,7 +1267,6 @@ final class DpsValidatorTest extends TestCase
                     modoPrestacao: 1,
                     vinculoPrestador: 2,
                     codigoMoeda: '840',
-                    valorServicoMoeda: 1000.00,
                     mecanismoApoioPrestador: '01',
                     mecanismoApoioTomador: '01',
                     movimentacaoTemporaria: '1',
@@ -1336,7 +1335,6 @@ final class DpsValidatorTest extends TestCase
                     modoPrestacao: 1,
                     vinculoPrestador: 2,
                     codigoMoeda: '840',
-                    valorServicoMoeda: 1000.00,
                     // mecAFComexP/mecAFComexT/movTempBens/mdic ausentes
                 ),
             ),
@@ -2220,6 +2218,203 @@ final class DpsValidatorTest extends TestCase
         $this->expectException(ValidationException::class);
         $this->expectExceptionMessage('8 caracteres');
         $this->validator->validate($request);
+    }
+
+    // ===== NT 009 v1.01, item 2.12: comExt (nFatura, vFatura, nDUIMP, nDUE, nContCambio e mdPrestacao 5) =====
+
+    /** @param array<string, mixed> $campos campos de ComExteriorRequest que substituem os do caso válido */
+    private function requestComExterior(array $campos = []): DpsRequest
+    {
+        $base = [
+            'modoPrestacao' => 1,
+            'vinculoPrestador' => 2,
+            'codigoMoeda' => '840',
+            'mecanismoApoioPrestador' => '01',
+            'mecanismoApoioTomador' => '01',
+            'movimentacaoTemporaria' => '1',
+            'enviarMDIC' => '0',
+        ];
+
+        return $this->createValidDpsRequest(
+            servico: new ServicoRequest(
+                discriminacao: 'test',
+                codigoTributacao: '010101',
+                codigoMunicipioPrestacao: '3550308',
+                valorServicos: 1000.0,
+                descontoIncondicionado: 0,
+                descontoCondicionado: 0,
+                aliquotaIss: 5.0,
+                codigoNbs: '123456789',
+                comExterior: new ComExteriorRequest(...array_merge($base, $campos)),
+                totTribTipo: 'indTotTrib',
+                indTotTrib: '0',
+                tribISSQN: '1',
+                tpRetISSQN: '1',
+            ),
+        );
+    }
+
+    public function test_com_exterior_com_campos_novos_da_nt009_passa(): void
+    {
+        $request = $this->requestComExterior([
+            'modoPrestacao' => 5,
+            'numeroFatura' => '2026000123',
+            'valorFatura' => 1500.50,
+            'numeroDeclaracaoUnicaImportacao' => '261234567890123',
+            'numeroDeclaracaoUnicaExportacao' => '26BR0001234567',
+            'numeroContratoCambio' => '9988776655',
+        ]);
+
+        $this->validator->validate($request);
+        $this->expectNotToPerformAssertions();
+    }
+
+    public function test_com_exterior_modo_prestacao_6_e_invalido(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('mdPrestacao inválido');
+        $this->validator->validate($this->requestComExterior(['modoPrestacao' => 6]));
+    }
+
+    public function test_com_exterior_numero_fatura_nao_numerico_throws(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('nFatura deve ter 1 a 20 dígitos numéricos');
+        $this->validator->validate($this->requestComExterior(['numeroFatura' => 'FAT-001']));
+    }
+
+    public function test_com_exterior_valor_fatura_negativo_throws(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('vFatura');
+        $this->validator->validate($this->requestComExterior(['valorFatura' => -1.0]));
+    }
+
+    public function test_com_exterior_contrato_cambio_com_mais_de_20_digitos_throws(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('nContCambio deve ter 1 a 20 dígitos numéricos');
+        $this->validator->validate($this->requestComExterior(['numeroContratoCambio' => str_repeat('1', 21)]));
+    }
+
+    public function test_com_exterior_nduimp_exige_15_caracteres(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('nDUIMP deve ter 15 caracteres');
+        $this->validator->validate($this->requestComExterior(['numeroDeclaracaoUnicaImportacao' => '123456789012']));
+    }
+
+    public function test_com_exterior_nduE_exige_14_caracteres(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('nDUE deve ter 14 caracteres');
+        $this->validator->validate($this->requestComExterior(['numeroDeclaracaoUnicaExportacao' => '26BR000123456789']));
+    }
+
+    // ===== NT 009 v1.01, item 2.13: vAjusteBCIBSCBSComExt (RN E0500 e E0501) =====
+
+    private function requestAjusteComExt(float $valor, string $tribIssqn = '3', float $vServ = 1000.0): DpsRequest
+    {
+        return $this->createValidDpsRequest(
+            servico: new ServicoRequest(
+                discriminacao: 'test',
+                codigoTributacao: '010101',
+                codigoMunicipioPrestacao: '3550308',
+                valorServicos: $vServ,
+                descontoIncondicionado: 0,
+                descontoCondicionado: 0,
+                aliquotaIss: 5.0,
+                codigoNbs: '123456789',
+                totTribTipo: 'indTotTrib',
+                indTotTrib: '0',
+                tribISSQN: $tribIssqn,
+                tpRetISSQN: '1',
+                valorAjusteBcIbsCbsComExt: $valor,
+            ),
+        );
+    }
+
+    public function test_ajuste_bc_ibscbs_comext_positivo_na_exportacao_passa(): void
+    {
+        $this->validator->validate($this->requestAjusteComExt(150.25));
+        $this->expectNotToPerformAssertions();
+    }
+
+    public function test_ajuste_bc_ibscbs_comext_negativo_dentro_de_vserv_passa(): void
+    {
+        $this->validator->validate($this->requestAjusteComExt(-1000.00));
+        $this->expectNotToPerformAssertions();
+    }
+
+    public function test_ajuste_bc_ibscbs_comext_e0500_fora_de_importacao_ou_exportacao(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('E0500');
+        $this->validator->validate($this->requestAjusteComExt(10.0, tribIssqn: '1'));
+    }
+
+    public function test_ajuste_bc_ibscbs_comext_e0501_negativo_maior_que_vserv(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('E0501');
+        $this->validator->validate($this->requestAjusteComExt(-1000.01));
+    }
+
+    // ===== NT 009 v1.01, item 2.14: cMun do evento (RN E0393 e E0394) =====
+
+    private function requestAtvEventoComMunicipio(string $cTribNac, string $cMunEvento, string $cLocPrestacao = '3550308'): DpsRequest
+    {
+        return $this->createValidDpsRequest(
+            servico: new ServicoRequest(
+                discriminacao: 'test',
+                codigoTributacao: $cTribNac,
+                codigoMunicipioPrestacao: $cLocPrestacao,
+                valorServicos: 1000.0,
+                descontoIncondicionado: 0,
+                descontoCondicionado: 0,
+                aliquotaIss: 5.0,
+                codigoNbs: '123456789',
+                atvEvento: new AtvEventoRequest(
+                    descricao: 'Feira Tecnológica',
+                    dataInicio: '2026-06-01',
+                    dataFim: '2026-06-10',
+                    codigoMunicipio: $cMunEvento,
+                    identificacaoEvento: 'EVENTO12345678901234567890',
+                ),
+                totTribTipo: 'indTotTrib',
+                indTotTrib: '0',
+                tribISSQN: '1',
+                tpRetISSQN: '1',
+            ),
+        );
+    }
+
+    public function test_atv_evento_cmun_nos_subitens_12_13_e_17_10_passa(): void
+    {
+        $this->validator->validate($this->requestAtvEventoComMunicipio('121301', '3304557'));
+        $this->validator->validate($this->requestAtvEventoComMunicipio('171001', '3304557'));
+        $this->expectNotToPerformAssertions();
+    }
+
+    public function test_atv_evento_cmun_e0393_fora_dos_subitens_12_13_e_17_10(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('E0393');
+        $this->validator->validate($this->requestAtvEventoComMunicipio('010101', '3304557'));
+    }
+
+    public function test_atv_evento_cmun_e0394_igual_ao_local_da_prestacao(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('E0394');
+        $this->validator->validate($this->requestAtvEventoComMunicipio('121301', '3550308'));
+    }
+
+    public function test_atv_evento_cmun_com_formato_invalido_throws(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage('cMun do evento deve ter 7 dígitos numéricos');
+        $this->validator->validate($this->requestAtvEventoComMunicipio('121301', '33045'));
     }
 
     private function createValidDpsRequestWithIbscbs(

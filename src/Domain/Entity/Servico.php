@@ -44,6 +44,7 @@ class Servico
         private ?array $documentosAjusteBc = null,
         private ?float $percentualAjusteBcIssqn = null,
         private ?float $valorAjusteBcIssqn = null,
+        private ?float $valorAjusteBcIbsCbsComExt = null,
         private ?int $tipoImunidade = null,
         private ?ExigSusp $exigSusp = null,
         private ?BeneficioMunicipal $beneficioMunicipal = null,
@@ -289,10 +290,16 @@ class Servico
         return $this->valorAjusteBcIssqn;
     }
 
+    public function getValorAjusteBcIbsCbsComExt(): ?float
+    {
+        return $this->valorAjusteBcIbsCbsComExt;
+    }
+
     public function temAjusteBC(): bool
     {
         return $this->percentualAjusteBcIssqn !== null
             || $this->valorAjusteBcIssqn !== null
+            || $this->valorAjusteBcIbsCbsComExt !== null
             || $this->documentosAjusteBc !== null;
     }
 

@@ -371,6 +371,7 @@ class EmitirDpsService
             documentosAjusteBc: $this->criarDocumentosAjusteBc($request->servico->documentosAjusteBc),
             percentualAjusteBcIssqn: $request->servico->percentualAjusteBcIssqn,
             valorAjusteBcIssqn: $request->servico->valorAjusteBcIssqn,
+            valorAjusteBcIbsCbsComExt: $request->servico->valorAjusteBcIbsCbsComExt,
             tipoImunidade: $request->servico->tipoImunidade,
             exigSusp: $this->criarExigSusp($request->servico->exigSusp),
             beneficioMunicipal: $this->criarBeneficioMunicipal($request->servico->beneficioMunicipal),
@@ -568,13 +569,15 @@ class EmitirDpsService
             modoPrestacao: $this->exigir($req->modoPrestacao, 'mdPrestacao'),
             vinculoPrestador: $this->exigir($req->vinculoPrestador, 'vincPrest'),
             codigoMoeda: $this->exigir($req->codigoMoeda, 'tpMoeda'),
-            valorServicoMoeda: $this->exigir($req->valorServicoMoeda, 'vServMoeda'),
             mecanismoApoioPrestador: $this->exigir($req->mecanismoApoioPrestador, 'mecAFComexP'),
             mecanismoApoioTomador: $this->exigir($req->mecanismoApoioTomador, 'mecAFComexT'),
             movimentacaoTemporaria: $this->exigir($req->movimentacaoTemporaria, 'movTempBens'),
             enviarMDIC: $this->exigir($req->enviarMDIC, 'mdic'),
-            numeroDeclaracaoImportacao: $req->numeroDeclaracaoImportacao,
-            numeroRegistroExportacao: $req->numeroRegistroExportacao,
+            numeroFatura: $req->numeroFatura,
+            valorFatura: $req->valorFatura,
+            numeroDeclaracaoUnicaImportacao: $req->numeroDeclaracaoUnicaImportacao,
+            numeroDeclaracaoUnicaExportacao: $req->numeroDeclaracaoUnicaExportacao,
+            numeroContratoCambio: $req->numeroContratoCambio,
         );
     }
 
@@ -634,6 +637,7 @@ class EmitirDpsService
             dataFim: new \DateTimeImmutable($this->exigir($req->dataFim, 'dtFim')),
             identificacaoEvento: $req->identificacaoEvento,
             endereco: $endereco,
+            cMun: $req->codigoMunicipio !== null ? new CodigoMunicipio($req->codigoMunicipio) : null,
         );
     }
 

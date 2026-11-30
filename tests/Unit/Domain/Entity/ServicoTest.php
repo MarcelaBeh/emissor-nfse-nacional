@@ -279,7 +279,6 @@ final class ServicoTest extends TestCase
             modoPrestacao: 1,
             vinculoPrestador: 1,
             codigoMoeda: '840',
-            valorServicoMoeda: 1000.0,
             mecanismoApoioPrestador: '01',
             mecanismoApoioTomador: '01',
             movimentacaoTemporaria: '0',

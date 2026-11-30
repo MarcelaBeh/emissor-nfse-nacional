@@ -9,10 +9,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
-**BREAKING.** Adequação à NT 009 v1.01 (release 1), esquemas `PRODREST-v1.01-20261020`. O XML novo só é aceito pelo XSD
-de produção restrita de 20/10/2026 e **não é compatível com o leiaute de produção atual (NT 004)**, nem o antigo com o
-novo. A data de entrada em produção não está confirmada pela SE/CGNFS-e: quem emite em produção deve permanecer na
-linha 2.x até lá.
+**BREAKING.** Adequação à NT 009 v1.01 (releases 1 e 2), esquemas de produção restrita de 24/11/2026
+(`esquemas-xsd-producao-restrita-20261124`). O XML novo **não é compatível com o leiaute de produção atual (NT 004)**,
+nem o antigo com o novo. O cronograma do gov.br prevê a produção em 07/12/2026, sujeito a alteração: quem emite em
+produção deve permanecer na linha 2.x até a virada.
 
 ### Alterado
 - Leiaute da DPS: `finNFSe` obrigatório em `infDPS` (`DpsRequest::$finNFSe`, padrão `"0"`); `CST` e `cClassTrib` sobem para
@@ -21,11 +21,18 @@ linha 2.x até lá.
 - Resposta da NFS-e: `vCalcDR` vira `vCalcAjusteBCISSQN`, `vCalcReeRepRes` vira `vCalcAjusteBCIBSCBS` e entra
   `vCalcAjusteBCLocImoveis`. O `IbscbsResponseValidator` aplica as RNs novas.
 - CNPJ alfanumérico em `Cnpj`, `ChaveAcesso`, `Dps::gerarIdDps()` e nos validadores. O `Id` da DPS vem do `DpsIdService`.
+- `indDest` e `dest` saem de `IbsCbsRequest` e vão para `DpsRequest`. O `indDest` é obrigatório em toda DPS, sem valor
+  padrão (E0908 e E0910).
+- `comExt`: sai `valorServicoMoeda`; entram `numeroFatura`, `valorFatura` e `numeroContratoCambio`; `nDI` e `nRE` viram
+  `numeroDeclaracaoUnicaImportacao` (15 posições) e `numeroDeclaracaoUnicaExportacao` (14). Em `ModoPrestacao`, os valores
+  3 e 4 mudaram de significado (3 é movimento temporário de pessoas físicas, 4 é consumo no exterior) e entrou o 5.
 
 ### Adicionado
 - `vAjusteBC` (`ServicoRequest::$documentosAjusteBc`, enum `TipoAjusteBC`), operações com imóveis (`IbsCbsImovelRequest`
   reestruturado) e `IbsCbsRequest::$bensMoveis`.
 - Código da RN oficial nas mensagens de validação.
+- `ServicoRequest::$valorAjusteBcIbsCbsComExt` (`vAjusteBCIBSCBSComExt`, E0500 e E0501), `AtvEventoRequest::$codigoMunicipio`
+  (`cMun` do evento, E0393 e E0394) e `verCalcIBSCBS` na NFS-e lida.
 
 ### Corrigido
 - `vAjusteBC`: os tipos 101, 103, 104 e 199 exigem documento fiscal, não `docOutro` (E0479), e `docFiscalOutro` só vale
@@ -43,7 +50,8 @@ linha 2.x até lá.
 ### Migração
 - Troque `documentosDeducao` e `reeRepRes` por `documentosAjusteBc`, sem mapeamento automático (exige `vTotDoc`,
   `vAjusteAplic` e um comprobatório: `dFeNacional`, `docFiscalOutro` ou `docOutro`).
-- Mova `finNFSe` de `IbsCbsRequest` para `DpsRequest`.
+- Mova `finNFSe`, `indDest` e `dest` de `IbsCbsRequest` para `DpsRequest`.
+- Em `comExterior`, troque os campos renomeados e revise os valores 3 e 4 de `modoPrestacao`.
 - Reescreva `imovel`: `cMun` é obrigatório; `inscImobFisc`, `cCIB` e o endereço passam para cada unidade.
 - CNPJ alfanumérico no request: maiúsculas e sem máscara.
 - Tire `prefeitura` da configuração e o município de `ConfigFactory` (`createDefault('3550308', 2)` vira `createDefault(2)`).

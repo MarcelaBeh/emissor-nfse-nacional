@@ -752,12 +752,15 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
             modoPrestacao: 1,
             vinculoPrestador: 2,
             codigoMoeda: '840',
-            valorServicoMoeda: 5000.00,
             mecanismoApoioPrestador: '01',
             mecanismoApoioTomador: '01',
             movimentacaoTemporaria: '0',
             enviarMDIC: '0',
-            numeroDeclaracaoImportacao: '25DI1234567',
+            numeroFatura: '2026000123',
+            valorFatura: 5000.00,
+            numeroDeclaracaoUnicaImportacao: '261234567890123',
+            numeroDeclaracaoUnicaExportacao: '26BR0001234567',
+            numeroContratoCambio: '9988776655',
         );
         $servico = new Servico(
             discriminacao: 'Comércio exterior',
@@ -782,9 +785,12 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
         $this->assertXmlContains($xml, 'vincPrest');
         $this->assertXmlContains($xml, 'tpMoeda');
         $this->assertXmlContains($xml, '840');
-        $this->assertXmlContains($xml, 'vServMoeda');
-        $this->assertXmlContains($xml, 'nDI');
-        $this->assertXmlContains($xml, '25DI1234567');
+        // TCComExterior na ordem do XSD (NT 009, item 2.12); vServMoeda, nDI e nRE saíram do leiaute.
+        $this->assertXmlContains($xml, '<tpMoeda>840</tpMoeda><nFatura>2026000123</nFatura><vFatura>5000.00</vFatura><mecAFComexP>');
+        $this->assertXmlContains($xml, '<movTempBens>0</movTempBens><nDUIMP>261234567890123</nDUIMP><nDUE>26BR0001234567</nDUE><mdic>0</mdic><nContCambio>9988776655</nContCambio>');
+        $this->assertXmlNotContains($xml, 'vServMoeda');
+        $this->assertXmlNotContains($xml, '<nDI>');
+        $this->assertXmlNotContains($xml, '<nRE>');
     }
 
     public function test_build_xml_with_atv_evento(): void
@@ -1042,7 +1048,7 @@ final class DpsXmlBuilderIbscbsTest extends TestCase
 
     public function test_gibscbs_vazio_e_emitido_quando_ha_tributacao_sem_detalhes(): void
     {
-        // ind_gIBSCBS = 1 sem cCredPres/gTribRegular/gDif: o grupo é obrigatório (RN E0960), ainda que vazio.
+        // ind_gIBSCBS = 1 sem cCredPres/gTribRegular/gDif: o grupo é obrigatório (NT 009, item 2.16), ainda que vazio.
         $xml = $this->buildComIbscbs($this->createIbscbs());
 
         $this->assertXmlContains($xml, '<trib><CST>100</CST><cClassTrib>100123</cClassTrib><gIBSCBS/></trib>');

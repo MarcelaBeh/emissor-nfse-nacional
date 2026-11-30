@@ -316,17 +316,25 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
         $this->addChild($node, 'mdPrestacao', (string) $comExt->getModoPrestacao(), true);
         $this->addChild($node, 'vincPrest', (string) $comExt->getVinculoPrestador(), true);
         $this->addChild($node, 'tpMoeda', $comExt->getCodigoMoeda(), true);
-        $this->addChild($node, 'vServMoeda', number_format($comExt->getValorServicoMoeda(), 2, '.', ''), true);
+        if ($comExt->getNumeroFatura() !== null) {
+            $this->addChild($node, 'nFatura', $comExt->getNumeroFatura(), false);
+        }
+        if ($comExt->getValorFatura() !== null) {
+            $this->addChild($node, 'vFatura', number_format($comExt->getValorFatura(), 2, '.', ''), false);
+        }
         $this->addChild($node, 'mecAFComexP', $comExt->getMecanismoApoioPrestador(), true);
         $this->addChild($node, 'mecAFComexT', $comExt->getMecanismoApoioTomador(), true);
         $this->addChild($node, 'movTempBens', $comExt->getMovimentacaoTemporaria(), true);
-        if ($comExt->getNumeroDeclaracaoImportacao() !== null) {
-            $this->addChild($node, 'nDI', $comExt->getNumeroDeclaracaoImportacao(), false);
+        if ($comExt->getNumeroDeclaracaoUnicaImportacao() !== null) {
+            $this->addChild($node, 'nDUIMP', $comExt->getNumeroDeclaracaoUnicaImportacao(), false);
         }
-        if ($comExt->getNumeroRegistroExportacao() !== null) {
-            $this->addChild($node, 'nRE', $comExt->getNumeroRegistroExportacao(), false);
+        if ($comExt->getNumeroDeclaracaoUnicaExportacao() !== null) {
+            $this->addChild($node, 'nDUE', $comExt->getNumeroDeclaracaoUnicaExportacao(), false);
         }
         $this->addChild($node, 'mdic', $comExt->getEnviarMDIC(), true);
+        if ($comExt->getNumeroContratoCambio() !== null) {
+            $this->addChild($node, 'nContCambio', $comExt->getNumeroContratoCambio(), false);
+        }
     }
 
     private function buildAtvEvento(\DOMNode $parent, \MarcelaBeh\EmissorNfseNacional\Domain\Entity\AtvEvento $atv): void
@@ -336,6 +344,9 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
         $this->addChild($node, 'xNome', $atv->getDescricao(), true);
         $this->addChild($node, 'dtIni', $atv->getDataInicio()->format('Y-m-d'), true);
         $this->addChild($node, 'dtFim', $atv->getDataFim()->format('Y-m-d'), true);
+        if ($atv->getCMun() !== null) {
+            $this->addChild($node, 'cMun', $atv->getCMun()->getCodigo(), false);
+        }
         if ($atv->getIdentificacaoEvento() !== null) {
             $this->addChild($node, 'idAtvEvt', $atv->getIdentificacaoEvento(), true);
         } elseif ($atv->getEndereco() !== null) {
@@ -566,6 +577,10 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
 
         if ($servico->getDocumentosAjusteBc() !== null) {
             $this->buildDocumentosAjusteBc($node, $servico->getDocumentosAjusteBc());
+        }
+
+        if ($servico->getValorAjusteBcIbsCbsComExt() !== null) {
+            $this->addChild($node, 'vAjusteBCIBSCBSComExt', number_format($servico->getValorAjusteBcIbsCbsComExt(), 2, '.', ''), true);
         }
     }
 

@@ -42,6 +42,7 @@ final readonly class ServicoRequest
         public ?float $percentualAjusteBcIssqn = null,
         /** vAjusteBCISSQN: valor monetário padrão de ajuste da base de cálculo do ISSQN. */
         public ?float $valorAjusteBcIssqn = null,
+        public ?float $valorAjusteBcIbsCbsComExt = null,
         public ?float $vTotTribFed = null,
         public ?float $vTotTribEst = null,
         public ?float $vTotTribMun = null,

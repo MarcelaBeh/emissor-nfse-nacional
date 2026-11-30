@@ -81,44 +81,34 @@ $repo = new FileCstClassTribRepository(__DIR__ . '/../storage/cClassTrib.json');
 // 3a. IBS/CBS básico (obrigatório para contribuintes IBS/CBS)
 $ibscbs = new IbsCbsRequest(
     cIndOp: '100301',
-    indDest: '0',
     cst: '000',
     cClassTrib: '000001',
     indFinal: '1',
     tpOper: '1',
     tpEnteGov: null,
     cCredPres: null,
-    dest: null,
     tribRegular: null,
     diferimento: null,
     refNFSeList: null,
     imovel: null,
 );
 
-// 3b. Com destinatário terceiro (indDest=1)
-$ibscbsComDest = new IbsCbsRequest(
-    cIndOp: '100301',
-    indDest: '1',
-    cst: '000',
-    cClassTrib: '000001',
-    indFinal: '1',
-    tpOper: '1',
-    dest: new IbsCbsDestRequest(
-        cnpj: '11444777000161',
-        xNome: 'Destinatário Terceiro Ltda',
-        logradouro: 'Rua B',
-        numero: '200',
-        bairro: 'Jardim',
-        codigoMunicipio: '3550308',
-        uf: 'SP',
-        cep: '02002002',
-    ),
+// 3b. Destinatário terceiro (indDest = 1). Desde a NT 009 (item 2.11) o indDest e o grupo dest ficam na raiz da
+// DPS (DpsRequest::$indDest e DpsRequest::$dest), fora do grupo IBS/CBS. Com indDest = 0 não se informa dest.
+$destinatarioTerceiro = new IbsCbsDestRequest(
+    cnpj: '11444777000161',
+    xNome: 'Destinatário Terceiro Ltda',
+    logradouro: 'Rua B',
+    numero: '200',
+    bairro: 'Jardim',
+    codigoMunicipio: '3550308',
+    uf: 'SP',
+    cep: '02002002',
 );
 
 // 3c. Com gRefNFSe (tpOper=2 ou 3)
 $ibscbsComRef = new IbsCbsRequest(
     cIndOp: '100301',
-    indDest: '0',
     cst: '000',
     cClassTrib: '000001',
     tpOper: '2',
@@ -130,7 +120,6 @@ $ibscbsComRef = new IbsCbsRequest(
 // 3d. Com gTribRegular e gDif
 $ibscbsCompleto = new IbsCbsRequest(
     cIndOp: '100301',
-    indDest: '0',
     cst: '515',
     cClassTrib: '515001', // a tabela oficial só permite diferimento nesta classificação
     tribRegular: new IbsCbsTribRegularRequest(
@@ -147,7 +136,6 @@ $ibscbsCompleto = new IbsCbsRequest(
 // 3e. Com imóvel identificado pelo CIB (NT 009: cMun + unidades imobiliárias)
 $ibscbsComImovel = new IbsCbsRequest(
     cIndOp: '020101',
-    indDest: '0',
     cst: '000',
     cClassTrib: '000001',
     imovel: new IbsCbsImovelRequest(
@@ -162,7 +150,6 @@ $ibscbsComImovel = new IbsCbsRequest(
 // Neste caso vServ = pCopropriedade x vTotOper (50% de 2000,00 = 1000,00).
 $ibscbsLocacao = new IbsCbsRequest(
     cIndOp: '020101',
-    indDest: '0',
     cst: '000',
     cClassTrib: '000001',
     imovel: new IbsCbsImovelRequest(
@@ -192,7 +179,6 @@ $ibscbsLocacao = new IbsCbsRequest(
 // 3g. Locação de bens móveis (cTribNac 99.04.01): grupo bensMoveis
 $ibscbsBensMoveis = new IbsCbsRequest(
     cIndOp: '100301',
-    indDest: '0',
     cst: '000',
     cClassTrib: '000001',
     bensMoveis: [
@@ -202,7 +188,6 @@ $ibscbsBensMoveis = new IbsCbsRequest(
 
 // 3i. CST sem grupo de tributação (400, 410 ou 820): sem cIndOp e sem gIBSCBS (NT 009, item 2.16)
 $ibscbsIsento = new IbsCbsRequest(
-    indDest: '0',
     cst: '400',
     cClassTrib: '400001',
 );
@@ -241,6 +226,7 @@ $request = new DpsRequest(
     dataCompetencia: (new DateTimeImmutable())->format('Y-m-d'),
     tipoEmissao: 1,
     codigoMunicipioEmissor: '3550308',
+    indDest: '0', // 0 = o destinatário é o próprio tomador; 1 = outra pessoa (informe dest)
     prestador: new PrestadorRequest(
         documento: '11444777000161',
         isCnpj: true,
@@ -301,6 +287,7 @@ $requestComObra = new DpsRequest(
     dataCompetencia: (new DateTimeImmutable())->format('Y-m-d'),
     tipoEmissao: 1,
     codigoMunicipioEmissor: '3550308',
+    indDest: '0', // 0 = o destinatário é o próprio tomador; 1 = outra pessoa (informe dest)
     prestador: new PrestadorRequest(
         documento: '11444777000161',
         isCnpj: true,
@@ -352,7 +339,6 @@ $requestComObra = new DpsRequest(
 // 3h. Com todos os novos campos do Servico (comExterior, atvEvento, infoCompl, ajuste de base, tributos)
 $ibscbsAvancado = new IbsCbsRequest(
     cIndOp: '100301', // Anexo C: demais serviços, operação onerosa, adquirente no Brasil
-    indDest: '0',
     cst: '000',
     cClassTrib: '000001',
 );
@@ -366,6 +352,7 @@ $requestCompleto = new DpsRequest(
     dataCompetencia: (new DateTimeImmutable())->format('Y-m-d'),
     tipoEmissao: 1,
     codigoMunicipioEmissor: '3550308',
+    indDest: '0', // 0 = o destinatário é o próprio tomador; 1 = outra pessoa (informe dest)
     prestador: new PrestadorRequest(
         documento: '11444777000161',
         isCnpj: true,
@@ -416,12 +403,13 @@ $requestCompleto = new DpsRequest(
             modoPrestacao: 1,
             vinculoPrestador: 2,
             codigoMoeda: '840',
-            valorServicoMoeda: 5000.00,
+            numeroFatura: '2026000123',
+            valorFatura: 5000.00,
             mecanismoApoioPrestador: '01',
             mecanismoApoioTomador: '01',
             movimentacaoTemporaria: '0',
             enviarMDIC: '0',
-            numeroDeclaracaoImportacao: '25DI1234567',
+            numeroDeclaracaoUnicaImportacao: '261234567890123',
         ),
         atvEvento: new AtvEventoRequest(
             descricao: 'Feira Tecnológica Internacional',

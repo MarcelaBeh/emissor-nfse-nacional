@@ -66,7 +66,7 @@ class IbsCbsInfo
 
     /**
      * Indica se o grupo `valores/trib/gIBSCBS` deve ser emitido. Quando exigido (ind_gIBSCBS = 1)
-     * ele é emitido ainda que vazio; quando vedado (ind_gIBSCBS = 0), é omitido (RN E0960/E0961).
+     * ele é emitido ainda que vazio; quando vedado (ind_gIBSCBS = 0), é omitido (NT 009, item 2.16; RN E0961).
      */
     public function temGrupoTributacao(): bool
     {

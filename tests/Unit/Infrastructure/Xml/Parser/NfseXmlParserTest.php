@@ -199,6 +199,80 @@ final class NfseXmlParserTest extends TestCase
         $this->assertArrayNotHasKey('vDedRed', $dps['valores']);
     }
 
+    public function test_parse_ver_calc_ibscbs_da_nfse_e_ausente_quando_nao_informado(): void
+    {
+        // NT 009 v1.01, item 2.9: verCalcIBSCBS (opcional) fica em infNFSe, logo apos ambGer.
+        $comVersao = <<<XML
+            <?xml version="1.0" encoding="UTF-8"?>
+            <NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+                <infNFSe Id="NFS35503082211444777000161123456789012345678901234567">
+                    <nNFSe>7</nNFSe>
+                    <ambGer>2</ambGer>
+                    <verCalcIBSCBS>CalcTrib_1.4.2</verCalcIBSCBS>
+                    <tpEmis>1</tpEmis>
+                </infNFSe>
+            </NFSe>
+            XML;
+        $semVersao = str_replace('<verCalcIBSCBS>CalcTrib_1.4.2</verCalcIBSCBS>', '', $comVersao);
+
+        $this->assertSame('CalcTrib_1.4.2', $this->parser->parse($comVersao)[0]['verCalcIBSCBS']);
+        $this->assertNull($this->parser->parse($semVersao)[0]['verCalcIBSCBS']);
+    }
+
+    public function test_parse_dps_ecoada_com_campos_novos_de_comext_ajuste_e_evento(): void
+    {
+        $xml = <<<XML
+            <?xml version="1.0" encoding="UTF-8"?>
+            <NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+                <infNFSe Id="NFS35503082211444777000161123456789012345678901234567">
+                    <DPS>
+                        <infDPS>
+                            <serv>
+                                <comExt>
+                                    <mdPrestacao>5</mdPrestacao>
+                                    <vincPrest>0</vincPrest>
+                                    <tpMoeda>840</tpMoeda>
+                                    <nFatura>2026000123</nFatura>
+                                    <vFatura>5000.00</vFatura>
+                                    <mecAFComexP>01</mecAFComexP>
+                                    <mecAFComexT>01</mecAFComexT>
+                                    <movTempBens>2</movTempBens>
+                                    <nDUIMP>261234567890123</nDUIMP>
+                                    <mdic>0</mdic>
+                                    <nContCambio>9988776655</nContCambio>
+                                </comExt>
+                                <atvEvento>
+                                    <xNome>Feira</xNome>
+                                    <dtIni>2026-06-01</dtIni>
+                                    <dtFim>2026-06-10</dtFim>
+                                    <cMun>3304557</cMun>
+                                    <idAtvEvt>EVT-001</idAtvEvt>
+                                </atvEvento>
+                            </serv>
+                            <valores>
+                                <vServPrest><vServ>1000.00</vServ></vServPrest>
+                                <vAjusteBC><vAjusteBCIBSCBSComExt>-250.00</vAjusteBCIBSCBSComExt></vAjusteBC>
+                            </valores>
+                        </infDPS>
+                    </DPS>
+                </infNFSe>
+            </NFSe>
+            XML;
+
+        $dps = $this->parser->parse($xml)[0]['dps'];
+
+        $comExt = $dps['servico']['comExt'];
+        $this->assertSame('5', $comExt['mdPrestacao']);
+        $this->assertSame('2026000123', $comExt['nFatura']);
+        $this->assertSame('5000.00', $comExt['vFatura']);
+        $this->assertSame('261234567890123', $comExt['nDUIMP']);
+        $this->assertNull($comExt['nDUE']);
+        $this->assertSame('9988776655', $comExt['nContCambio']);
+        $this->assertArrayNotHasKey('vServMoeda', $comExt);
+        $this->assertSame('3304557', $dps['servico']['atvEvento']['cMun']);
+        $this->assertSame('-250.00', $dps['valores']['vAjusteBC']['vAjusteBCIBSCBSComExt']);
+    }
+
     public function test_parse_ibscbs_da_nfse_com_ajustes_de_base_de_calculo(): void
     {
         $xml = <<<XML

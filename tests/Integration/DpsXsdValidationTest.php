@@ -668,15 +668,20 @@ final class DpsXsdValidationTest extends TestCase
 
     public function test_dps_with_com_exterior_validates_against_xsd(): void
     {
+        // NT 009, item 2.12: nFatura, vFatura, nDUIMP, nDUE e nContCambio, na ordem do TCComExterior.
         $comExterior = new ComExterior(
-            modoPrestacao: 1,
+            modoPrestacao: 5,
             vinculoPrestador: 2,
             codigoMoeda: '840',
-            valorServicoMoeda: 5000.00,
             mecanismoApoioPrestador: '01',
             mecanismoApoioTomador: '01',
             movimentacaoTemporaria: '0',
             enviarMDIC: '0',
+            numeroFatura: '2026000123',
+            valorFatura: 5000.00,
+            numeroDeclaracaoUnicaImportacao: '261234567890123',
+            numeroDeclaracaoUnicaExportacao: '26BR0001234567',
+            numeroContratoCambio: '9988776655',
         );
         $servico = new Servico(
             discriminacao: 'Comércio exterior',
@@ -728,6 +733,61 @@ final class DpsXsdValidationTest extends TestCase
         $this->xsdValidator->validate($xml, 'DPS');
 
         $this->expectNotToPerformAssertions();
+    }
+
+    public function test_dps_with_atv_evento_cmun_validates_against_xsd(): void
+    {
+        // NT 009, item 2.14: cMun fica entre dtFim e idAtvEvt.
+        $atvEvento = new AtvEvento(
+            descricao: 'Feira Tecnológica',
+            dataInicio: new \DateTimeImmutable('2026-06-01'),
+            dataFim: new \DateTimeImmutable('2026-06-10'),
+            identificacaoEvento: 'EVT-001',
+            cMun: new CodigoMunicipio('3304557'),
+        );
+        $servico = new Servico(
+            discriminacao: 'Evento',
+            codigoTributacao: '121301',
+            localPrestacao: new CodigoMunicipio('3550308'),
+            valorServicos: new Money(5000.00),
+            descontoIncondicionado: new Money(0),
+            descontoCondicionado: new Money(0),
+            aliquotaIss: 5.0,
+            totTribTipo: 'indTotTrib',
+            indTotTrib: '0',
+            codigoNbs: '123456789',
+            atvEvento: $atvEvento,
+        );
+        $dps = $this->createDps(servico: $servico, ibscbs: $this->createIbscbs());
+        $dps->gerarIdDps();
+
+        $xml = $this->builder->build($dps);
+        self::assertStringContainsString('<dtFim>2026-06-10</dtFim><cMun>3304557</cMun><idAtvEvt>', $xml);
+        $this->xsdValidator->validate($xml, 'DPS');
+    }
+
+    public function test_dps_with_vajuste_bc_ibscbs_comext_negativo_validates_against_xsd(): void
+    {
+        // NT 009, item 2.13: TSDec15V2Neg aceita sinal; o campo e o ultimo de vAjusteBC.
+        $servico = new Servico(
+            discriminacao: 'Exportacao',
+            codigoTributacao: '010101',
+            localPrestacao: new CodigoMunicipio('3550308'),
+            valorServicos: new Money(5000.00),
+            descontoIncondicionado: new Money(0),
+            descontoCondicionado: new Money(0),
+            aliquotaIss: 5.0,
+            totTribTipo: 'indTotTrib',
+            indTotTrib: '0',
+            codigoNbs: '123456789',
+            valorAjusteBcIbsCbsComExt: -250.00,
+        );
+        $dps = $this->createDps(servico: $servico, ibscbs: $this->createIbscbs());
+        $dps->gerarIdDps();
+
+        $xml = $this->builder->build($dps);
+        self::assertStringContainsString('<vAjusteBC><vAjusteBCIBSCBSComExt>-250.00</vAjusteBCIBSCBSComExt></vAjusteBC>', $xml);
+        $this->xsdValidator->validate($xml, 'DPS');
     }
 
     public function test_dps_with_info_compl_validates_against_xsd(): void
@@ -915,7 +975,6 @@ final class DpsXsdValidationTest extends TestCase
             modoPrestacao: 1,
             vinculoPrestador: 2,
             codigoMoeda: '840',
-            valorServicoMoeda: 5000.00,
             mecanismoApoioPrestador: '01',
             mecanismoApoioTomador: '01',
             movimentacaoTemporaria: '0',
