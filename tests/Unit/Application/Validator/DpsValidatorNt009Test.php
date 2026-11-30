@@ -21,6 +21,7 @@ use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\TomadorRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\Exception\ValidationException;
 use MarcelaBeh\EmissorNfseNacional\Application\Validator\DpsValidator;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\RegimeTributario;
+use MarcelaBeh\EmissorNfseNacional\Infrastructure\Repository\FileIndicadorOperacaoRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -548,27 +549,69 @@ final class DpsValidatorNt009Test extends TestCase
         );
     }
 
-    // ===== NT 009 v1.01, release 2: presença do grupo imovel (E0928 e E0932) e águas marítimas (E0915) =====
+    // ===== tabela oficial de cIndOp (Anexo VII v1.03.00) =====
 
-    #[DataProvider('cindopDeImovel')]
+    private function validadorComTabelaDeCindop(): DpsValidator
+    {
+        return new DpsValidator(null, new FileIndicadorOperacaoRepository(__DIR__ . '/../../../../storage/cIndOp.json'));
+    }
+
+    public function test_cindop_da_tabela_e_aceito(): void
+    {
+        $this->validadorComTabelaDeCindop()->validate($this->dps(ibscbs: $this->ibscbs(cIndOp: '100301')));
+        $this->addToAssertionCount(1);
+    }
+
+    public function test_cindop_ausente_da_tabela_e_rejeitado(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage("cIndOp '100001' não consta da tabela oficial");
+
+        $this->validadorComTabelaDeCindop()->validate($this->dps(ibscbs: $this->ibscbs(cIndOp: '100001')));
+    }
+
+    public function test_cindop_que_nao_vale_em_nfse_e_rejeitado(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->expectExceptionMessage("cIndOp '010104' não é admitido em NFS-e");
+
+        $this->validadorComTabelaDeCindop()->validate($this->dps(ibscbs: $this->ibscbs(cIndOp: '010104')));
+    }
+
+    public function test_sem_a_tabela_o_cindop_so_e_conferido_no_formato(): void
+    {
+        $this->assertAceita($this->dps(ibscbs: $this->ibscbs(cIndOp: '100001')));
+    }
+
+    // ===== NT 009 v1.01, release 2: grupo imovel (E0928) e águas marítimas (E0915) =====
+
+    #[DataProvider('cindopQueExigemOGrupoImovel')]
     public function test_cindop_de_imovel_exige_o_grupo_imovel(string $cIndOp): void
     {
+        // Códigos em que a produção restrita aplicou a E0932 (sondagem de 30/11/2026).
         $this->assertRejeita($this->dps(ibscbs: $this->ibscbs(cIndOp: $cIndOp)), 'E0932');
     }
 
     /** @return array<string, array{string}> */
-    public static function cindopDeImovel(): array
+    public static function cindopQueExigemOGrupoImovel(): array
     {
-        $codigos = ['020101', '020201', '020202', '020301', '020401'];
+        $codigos = ['020101', '020201', '020301', '020401'];
 
         return array_combine($codigos, array_map(static fn (string $c): array => [$c], $codigos));
+    }
+
+    public function test_cindop_020202_sem_o_grupo_imovel_e_aceito(): void
+    {
+        // O Anexo I lista o 020202 na E0932, mas a SEFIN não a aplica a ele: a produção restrita autorizou a NFS-e 302
+        // com o cIndOp 020202 e sem o grupo imovel. A lib não pode ser mais rígida que a SEFIN.
+        $this->assertAceita($this->dps(ibscbs: $this->ibscbs(cIndOp: '020202')));
     }
 
     public function test_cindop_de_imovel_em_subitem_de_obra_nao_exige_o_grupo_imovel(): void
     {
         $this->assertAceita($this->dps(
             servico: $this->servico(cTribNac: '070201'),
-            ibscbs: $this->ibscbs(cIndOp: '020202'),
+            ibscbs: $this->ibscbs(cIndOp: '020401'),
         ));
     }
 

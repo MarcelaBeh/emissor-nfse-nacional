@@ -27,7 +27,7 @@ class Tomador
 
     private function validate(): void
     {
-        // O nome é omitido quando o próprio tomador emite a DPS (tpEmit = 2, RN E0225).
+        // O nome é omitido quando o próprio tomador emite a DPS (tpEmit = 2).
         if ($this->razaoSocial === null) {
             return;
         }

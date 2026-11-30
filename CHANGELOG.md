@@ -9,6 +9,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+### Adicionado
+- Tabela oficial de `cIndOp` (Anexo VII v1.03.00 da NT 009, `storage/cIndOp.json`) com o `IndicadorOperacaoRepository`. O
+  `DpsValidator` recusa o `cIndOp` que não consta da tabela ou que não vale em NFS-e, antes do envio.
+
 ## [v3.0.0-rc.1] - 2026-11-30
 
 **Pré-lançamento da 3.0.0. BREAKING.** Adequação à NT 009 v1.01 (releases 1 e 2), esquemas de produção restrita de

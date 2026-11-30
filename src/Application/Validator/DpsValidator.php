@@ -14,6 +14,7 @@ use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\PrestadorRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\ServicoRequest;
 use MarcelaBeh\EmissorNfseNacional\Application\Exception\ValidationException;
 use MarcelaBeh\EmissorNfseNacional\Domain\Contract\CstClassTribRepository;
+use MarcelaBeh\EmissorNfseNacional\Domain\Contract\IndicadorOperacaoRepository;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\DocAjusteBC;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsImovel;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsInfo;
@@ -62,17 +63,24 @@ class DpsValidator
     /** cIndOp admitidos quando o local da prestação são águas marítimas (RN E0915). */
     private const CIND_OP_AGUAS_MARITIMAS = ['100101', '100102', '100201', '100301', '100302', '100401', '100501', '100502', '100601'];
 
-    /** cIndOp relativos a operações com imóveis (RN E0928 e E0932). */
+    /** cIndOp relativos a operações com imóveis, segundo a RN E0928. */
     private const CIND_OP_IMOVEL = ['020101', '020201', '020202', '020301', '020401'];
 
     /**
+     * cIndOp para os quais a SEFIN exige o grupo `imovel` (RN E0932). O Anexo I lista também o 020202, mas a produção
+     * restrita autorizou a NFS-e 302 com ele e sem o grupo; a lib só aplica a regra aos códigos em que ela a aplica.
+     */
+    private const CIND_OP_IMOVEL_EXIGE_GRUPO = ['020101', '020201', '020301', '020401'];
+
+    /**
      * Subitens da lista de serviços de obras de construção civil, cujos imóveis são informados
-     * no grupo `obra` e não em `imovel` (RN E0928 e E0932).
+     * no grupo `obra` e não em `imovel` (RN E0928).
      */
     private const CTRIB_NAC_OBRA = ['070201', '070202', '070401', '070501', '070502', '070601', '070602', '070701', '070801', '071701', '071901'];
 
     public function __construct(
         private ?CstClassTribRepository $cstClassTribRepository = null,
+        private ?IndicadorOperacaoRepository $indicadorOperacaoRepository = null,
     ) {
     }
 
@@ -414,10 +422,8 @@ class DpsValidator
         }
 
         if ($emitente) {
-            // O tomador que emite a DPS é identificado pelo CNPJ ou CPF do certificado, sem nome nem endereço.
-            if ($t->razaoSocial !== null && $t->razaoSocial !== '') {
-                $errors[] = 'E0225: o nome do tomador não pode ser informado quando ele é o emitente da DPS (tpEmit = 2)';
-            }
+            // O tomador que emite a DPS é identificado pelo CNPJ ou CPF do certificado e sem endereço. O nome, que o Anexo I
+            // (E0225) manda omitir, a SEFIN aceita: a produção restrita autorizou a NFS-e 303 com ele. A lib não o recusa.
             if ($t->nif !== null) {
                 $errors[] = 'E0222: o tomador, quando emitente da DPS, não pode ser identificado pelo NIF';
             }
@@ -568,10 +574,8 @@ class DpsValidator
         }
 
         if ($emitente) {
-            // O intermediário que emite a DPS é identificado pelo CNPJ ou CPF do certificado, sem nome nem endereço.
-            if ($i->razaoSocial !== null && $i->razaoSocial !== '') {
-                $errors[] = 'E0295: o nome do intermediário não pode ser informado quando ele é o emitente da DPS (tpEmit = 3)';
-            }
+            // O intermediário que emite a DPS é identificado pelo CNPJ ou CPF do certificado e sem endereço. O nome, que o
+            // Anexo I (E0295) manda omitir, a SEFIN aceita: a produção restrita autorizou a NFS-e 304 com ele.
             if ($i->nif !== null) {
                 $errors[] = 'E0280: o intermediário, quando emitente da DPS, não pode ser identificado pelo NIF';
             }
@@ -1585,6 +1589,15 @@ class DpsValidator
             }
         }
 
+        if ($temCIndOp && $this->indicadorOperacaoRepository !== null && preg_match('/^[0-9]{6}$/', $req->cIndOp) === 1) {
+            $indicador = $this->indicadorOperacaoRepository->findByCode($req->cIndOp);
+            if ($indicador === null) {
+                $errors[] = "cIndOp '{$req->cIndOp}' não consta da tabela oficial de indicadores de operação (Anexo VII)";
+            } elseif (!$indicador->isValidoParaNfse()) {
+                $errors[] = "cIndOp '{$req->cIndOp}' não é admitido em NFS-e (indNFSe da tabela oficial de indicadores de operação)";
+            }
+        }
+
         if ($temCIndOp && $request->servico->codigoMunicipioPrestacao === self::COD_LOCAL_AGUAS_MARITIMAS
             && !in_array($req->cIndOp, self::CIND_OP_AGUAS_MARITIMAS, true)) {
             $errors[] = 'E0915: cIndOp deve ser ' . implode(', ', self::CIND_OP_AGUAS_MARITIMAS)
@@ -1800,7 +1813,7 @@ class DpsValidator
             if ($ehLocacao) {
                 $errors[] = 'E0937: o grupo imovel/gLocacao deve ser informado para o subitem 99.03 do código de tributação nacional';
             }
-            if (!$ehObra && $cIndOpImovel) {
+            if (!$ehObra && in_array($req->cIndOp, self::CIND_OP_IMOVEL_EXIGE_GRUPO, true)) {
                 $errors[] = 'E0932: o grupo imovel é obrigatório quando o cIndOp se refere a operações com imóveis';
             }
             if ($exigeUnidade) {

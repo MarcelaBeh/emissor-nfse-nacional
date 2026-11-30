@@ -27,7 +27,7 @@ class Intermediario
 
     private function validate(): void
     {
-        // O nome é omitido quando o próprio intermediário emite a DPS (tpEmit = 3, RN E0295).
+        // O nome é omitido quando o próprio intermediário emite a DPS (tpEmit = 3).
         if ($this->razaoSocial === null) {
             return;
         }

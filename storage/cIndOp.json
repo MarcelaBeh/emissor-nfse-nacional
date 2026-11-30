@@ -1,0 +1,282 @@
+[
+  {
+    "cIndOp": "010101",
+    "tipoOperacao": "Bem Móvel Material",
+    "caracteristica": "Presencial, com retirada no estabelecimento do fornecedor",
+    "validoParaNfse": true,
+    "localIncidencia": "Estabelecimento do Prestador/Fornecedor"
+  },
+  {
+    "cIndOp": "010102",
+    "tipoOperacao": "Bem Móvel Material",
+    "caracteristica": "Presencial, com retirada fora do estabelecimento do fornecedor",
+    "validoParaNfse": true,
+    "localIncidencia": "Local da Prestação"
+  },
+  {
+    "cIndOp": "010103",
+    "tipoOperacao": "Bem Móvel Material",
+    "caracteristica": "Não presencial, com entrega ou disponibilização em endereço fornecido",
+    "validoParaNfse": true,
+    "localIncidencia": "Endereço do Destinatário"
+  },
+  {
+    "cIndOp": "010104",
+    "tipoOperacao": "Bem Móvel Material",
+    "caracteristica": "Licitação promovida pelo poder público de bem apreendido ou abandonado ou leilão judicial",
+    "validoParaNfse": false,
+    "localIncidencia": "-"
+  },
+  {
+    "cIndOp": "010105",
+    "tipoOperacao": "Bem Móvel Material",
+    "caracteristica": "Constatação de irregularidade pela falta de documentação fiscal ou pelo acobertamento por documentação inidôneo",
+    "validoParaNfse": false,
+    "localIncidencia": "-"
+  },
+  {
+    "cIndOp": "010106",
+    "tipoOperacao": "Bem Móvel Material",
+    "caracteristica": "Locação de bem móvel material em aquisições realizadas de forma centralizada por contribuinte sujeito ao regime regular do IBS e da CBS que possui mais de um estabelecimento e que não estejam sujeitas a vedação à apropriação de créditos",
+    "validoParaNfse": true,
+    "localIncidencia": "Endereço do Tomador/Adquirente"
+  },
+  {
+    "cIndOp": "010201",
+    "tipoOperacao": "Aquisição de veículo automotor terrestre, aquático ou aéreo",
+    "caracteristica": "Entrega ou disponibilização do bem",
+    "validoParaNfse": false,
+    "localIncidencia": "-"
+  },
+  {
+    "cIndOp": "010202",
+    "tipoOperacao": "Aquisição de veículo automotor em licitação promovida pelo poder público de bem apreendido ou abandonado ou leilão judicial",
+    "caracteristica": "Entrega ou disponibilização do bem",
+    "validoParaNfse": false,
+    "localIncidencia": "-"
+  },
+  {
+    "cIndOp": "020101",
+    "tipoOperacao": "Operação com bem imóvel, bem móvel imaterial, inclusive direito, relacionada a bem imóvel",
+    "caracteristica": "Realização de operações com bem imóvel, bem imaterial, inclusive direito, relacionado a bem imóvel",
+    "validoParaNfse": true,
+    "localIncidencia": "Localidade do Imóvel"
+  },
+  {
+    "cIndOp": "020102",
+    "tipoOperacao": "Operação com bem imóvel, bem móvel imaterial, inclusive direito, relacionada a Bem Imóvel de Características Especiais (BICE)",
+    "caracteristica": "Realização de operações com bem imóvel, bem imaterial, inclusive direito, relacionado a bem imóvel de Características Especiais (BICE)",
+    "validoParaNfse": true,
+    "localIncidencia": "Localidade do Imóvel"
+  },
+  {
+    "cIndOp": "020201",
+    "tipoOperacao": "Serviço prestado fisicamente sobre bem imóvel",
+    "caracteristica": "Execução de serviços diversos prestados fisicamente sobre bem imóvel",
+    "validoParaNfse": true,
+    "localIncidencia": "Localidade do Imóvel"
+  },
+  {
+    "cIndOp": "020202",
+    "tipoOperacao": "Serviço prestado fisicamente sobre bem imóvel",
+    "caracteristica": "Execução de serviços sobre Bens Imóveis de Características Especiais (BICE)",
+    "validoParaNfse": true,
+    "localIncidencia": "Localidade do Imóvel"
+  },
+  {
+    "cIndOp": "020301",
+    "tipoOperacao": "Serviço de administração e intermediação de bem imóvel",
+    "caracteristica": "Execução dos serviços de administração e intermediação de bens imóveis",
+    "validoParaNfse": true,
+    "localIncidencia": "Localidade do Imóvel"
+  },
+  {
+    "cIndOp": "020401",
+    "tipoOperacao": "Serviços de locação, sublocação, arrendamento, direito de passagem ou permissão de uso, compartilhado ou não, de ferrovia, rodovia, postes, cabos, dutos e condutos de qualquer natureza (quando caracterize operação tributável pelo ISSQN)",
+    "caracteristica": "Execução de serviços sobre Bens Imóveis de Características Especiais (BICE)",
+    "validoParaNfse": true,
+    "localIncidencia": "Localidade do Imóvel"
+  },
+  {
+    "cIndOp": "030101",
+    "tipoOperacao": "Serviço prestado fisicamente sobre a pessoa ou fruído presencialmente por pessoa física",
+    "caracteristica": "Execução de serviços diversos exclusivamente prestados fisicamente sobre a pessoa ou integralmente fruídos presencialmente por pessoa física",
+    "validoParaNfse": true,
+    "localIncidencia": "Estabelecimento do Prestador/Fornecedor"
+  },
+  {
+    "cIndOp": "030102",
+    "tipoOperacao": "Serviço prestado fisicamente sobre a pessoa ou fruído presencialmente por pessoa física",
+    "caracteristica": "Execução de serviços diversos exclusivamente prestados fisicamente sobre a pessoa ou integralmente fruídos presencialmente por pessoa física",
+    "validoParaNfse": true,
+    "localIncidencia": "Local da Prestação"
+  },
+  {
+    "cIndOp": "040101",
+    "tipoOperacao": "Serviço de planejamento, organização e administração de feiras, exposições, congressos, espetáculos, exibições e congêneres",
+    "caracteristica": "Execução de serviços de planejamento, organização e administração de feiras, exposições, congressos, espetáculos, exibições e congêneres",
+    "validoParaNfse": true,
+    "localIncidencia": "Local do Evento"
+  },
+  {
+    "cIndOp": "050101",
+    "tipoOperacao": "Serviço prestado fisicamente sobre bem móvel material",
+    "caracteristica": "Execução de serviços diversos prestados fisicamente sobre bem móvel material",
+    "validoParaNfse": true,
+    "localIncidencia": "Estabelecimento do Prestador/Fornecedor"
+  },
+  {
+    "cIndOp": "050102",
+    "tipoOperacao": "Serviço prestado fisicamente sobre bem móvel material",
+    "caracteristica": "Execução de serviços diversos prestados fisicamente sobre bem móvel material",
+    "validoParaNfse": true,
+    "localIncidencia": "Local da Prestação"
+  },
+  {
+    "cIndOp": "050201",
+    "tipoOperacao": "Serviços portuários",
+    "caracteristica": "Execução de serviços portuários",
+    "validoParaNfse": true,
+    "localIncidencia": "Local da Prestação"
+  },
+  {
+    "cIndOp": "060101",
+    "tipoOperacao": "Serviço de transporte de passageiros",
+    "caracteristica": "Execução de serviços de transporte de passageiros",
+    "validoParaNfse": true,
+    "localIncidencia": "Local da Prestação (Início do Transporte)"
+  },
+  {
+    "cIndOp": "070101",
+    "tipoOperacao": "Serviço de transporte de carga",
+    "caracteristica": "Execução de serviço de transporte de carga",
+    "validoParaNfse": true,
+    "localIncidencia": "Local da Prestação"
+  },
+  {
+    "cIndOp": "070102",
+    "tipoOperacao": "Serviço de transporte de carga",
+    "caracteristica": "Execução de serviço de transporte de carga",
+    "validoParaNfse": true,
+    "localIncidencia": "Local da Prestação (Local da Retirada)"
+  },
+  {
+    "cIndOp": "080101",
+    "tipoOperacao": "Serviço de exploração de via",
+    "caracteristica": "Execução de serviços de exploração de via",
+    "validoParaNfse": false,
+    "localIncidencia": "Localização do Trecho (NFS-e Via)"
+  },
+  {
+    "cIndOp": "090101",
+    "tipoOperacao": "Serviço de telefonia fixa e demais serviços de comunicação prestados por meio de cabos, fios, fibras e meios similares",
+    "caracteristica": "Execução de serviços de telefonia fixa e demais serviços de comunicação prestados por meio de cabos, fios, fibras e meios similares",
+    "validoParaNfse": false,
+    "localIncidencia": "-"
+  },
+  {
+    "cIndOp": "090102",
+    "tipoOperacao": "Serviço de telefonia fixa e demais serviços de comunicação prestados por meio de cabos, fios, fibras e meios similares",
+    "caracteristica": "Execução de serviços de telefonia fixa e demais serviços de comunicação prestados por meio de cabos, fios, fibras e meios similares",
+    "validoParaNfse": false,
+    "localIncidencia": "-"
+  },
+  {
+    "cIndOp": "100101",
+    "tipoOperacao": "Cessão de espaço para prestação de serviços publicitários, em operações onerosas",
+    "caracteristica": "Realização de operações de cessão de espaço para prestação de serviços publicitários",
+    "validoParaNfse": true,
+    "localIncidencia": "Endereço do Tomador/Adquirente"
+  },
+  {
+    "cIndOp": "100102",
+    "tipoOperacao": "Cessão de espaço para prestação de serviços publicitários, em operações onerosas",
+    "caracteristica": "Realização de operações de cessão de espaço para prestação de serviços publicitários",
+    "validoParaNfse": true,
+    "localIncidencia": "Endereço do Destinatário"
+  },
+  {
+    "cIndOp": "100201",
+    "tipoOperacao": "Cessão de espaço para prestação de serviços publicitários, em operações não onerosas",
+    "caracteristica": "Realização de operações de cessão de espaço para prestação de serviços publicitários",
+    "validoParaNfse": true,
+    "localIncidencia": "Endereço do Destinatário"
+  },
+  {
+    "cIndOp": "100301",
+    "tipoOperacao": "Demais serviços, em operações onerosas",
+    "caracteristica": "Execução dos demais serviços em operações não especificadas em outros indicadores ou, nos serviços de que trata o inc. III do art. 11, esses sejam, ainda que parcialmente, prestados à distância",
+    "validoParaNfse": true,
+    "localIncidencia": "Endereço do Tomador/Adquirente"
+  },
+  {
+    "cIndOp": "100302",
+    "tipoOperacao": "Demais serviços, em operações onerosas",
+    "caracteristica": "Execução dos demais serviços em operações não especificadas em outros indicadores ou, nos serviços de que trata o inc. III do art. 11, esses sejam, ainda que parcialmente, prestados à distância",
+    "validoParaNfse": true,
+    "localIncidencia": "Endereço do Destinatário"
+  },
+  {
+    "cIndOp": "100401",
+    "tipoOperacao": "Demais serviços, em operações não onerosas",
+    "caracteristica": "Execução dos demais serviços em operações não especificadas em outros indicadores ou, nos serviços de que tratam o inc. III, estes sejam, ainda que parcialmente, prestados à distância",
+    "validoParaNfse": true,
+    "localIncidencia": "Endereço do Destinatário"
+  },
+  {
+    "cIndOp": "100501",
+    "tipoOperacao": "Demais bens, em operações onerosas",
+    "caracteristica": "Realização de demais operações com bens não especificadas em outros indicadores",
+    "validoParaNfse": true,
+    "localIncidencia": "Endereço do Tomador/Adquirente"
+  },
+  {
+    "cIndOp": "100502",
+    "tipoOperacao": "Demais bens, em operações onerosas",
+    "caracteristica": "Realização de demais operações com bens não especificadas em outros indicadores",
+    "validoParaNfse": true,
+    "localIncidencia": "Endereço do Destinatário"
+  },
+  {
+    "cIndOp": "100601",
+    "tipoOperacao": "Demais bens, em operações não onerosas",
+    "caracteristica": "Realização de demais operações com bens não especificadas em outros indicadores",
+    "validoParaNfse": true,
+    "localIncidencia": "Endereço do Destinatário"
+  },
+  {
+    "cIndOp": "110101",
+    "tipoOperacao": "Operações com abastecimento de água, gás canalizado e energia elétrica",
+    "caracteristica": "Operações destinadas a consumo",
+    "validoParaNfse": false,
+    "localIncidencia": "-"
+  },
+  {
+    "cIndOp": "110201",
+    "tipoOperacao": "Operações com abastecimento de água, gás canalizado e energia elétrica",
+    "caracteristica": "Operações que não envolvam efetivo consumo: a) no fornecimento de serviços de transmissão de energia elétrica; e b) nas demais operações, inclusive nas hipóteses de geração, distribuição ou comercialização de energia elétrica.",
+    "validoParaNfse": false,
+    "localIncidencia": "-"
+  },
+  {
+    "cIndOp": "120101",
+    "tipoOperacao": "Nas aquisições de energia elétrica realizadas de forma multilateral",
+    "caracteristica": "Disponibilização de energia elétrica",
+    "validoParaNfse": false,
+    "localIncidencia": "-"
+  },
+  {
+    "cIndOp": "130101",
+    "tipoOperacao": "Operações de transporte dutoviário de gás natural",
+    "caracteristica": "Execução do transporte dutoviário de gás natural, na contratação de capacidade de entrada de gás natural do duto, nos termos da legislação aplicável",
+    "validoParaNfse": false,
+    "localIncidencia": "-"
+  },
+  {
+    "cIndOp": "130201",
+    "tipoOperacao": "Operações de transporte dutoviário de gás natural",
+    "caracteristica": "Execução do transporte dutoviário de gás natural, na contratação de capacidade de saída do gás natural do duto",
+    "validoParaNfse": false,
+    "localIncidencia": "-"
+  }
+]

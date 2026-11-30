@@ -392,18 +392,20 @@ final class DpsValidatorImportacaoTest extends TestCase
         $this->assertRejeita($request, 'E0114');
     }
 
-    // ===== tomador emitente (E0222, E0224, E0225, E0236) e ausência do grupo =====
+    // ===== tomador emitente (E0222, E0224, E0236) e ausência do grupo =====
 
     public function test_tomador_deve_ser_informado_quando_e_o_emitente(): void
     {
         $this->assertRejeita($this->dpsDoTomador(['tomador' => null]), 'E1282 e E1285');
     }
 
-    public function test_tomador_emitente_nao_informa_o_nome(): void
+    public function test_nome_do_tomador_emitente_e_aceito(): void
     {
-        $this->assertRejeita($this->dpsDoTomador([
+        // A E0225 do Anexo I manda omitir o nome, mas a SEFIN não a aplica: a produção restrita autorizou a NFS-e 303
+        // com o nome informado. A lib não pode ser mais rígida que a SEFIN.
+        $this->assertAceita($this->dpsDoTomador([
             'tomador' => $this->emitenteTomador(['razaoSocial' => 'Tomador Ltda']),
-        ]), 'E0225');
+        ]));
     }
 
     public function test_tomador_emitente_nao_informa_o_endereco(): void
@@ -461,18 +463,20 @@ final class DpsValidatorImportacaoTest extends TestCase
         ]), 'xNome do tomador é obrigatória');
     }
 
-    // ===== intermediário emitente (E0280, E0284, E0291, E0295) =====
+    // ===== intermediário emitente (E0280, E0284, E0291) =====
 
     public function test_intermediario_deve_ser_informado_quando_e_o_emitente(): void
     {
         $this->assertRejeita($this->dpsDoIntermediario(['intermediario' => null]), 'E1282 e E1285');
     }
 
-    public function test_intermediario_emitente_nao_informa_o_nome(): void
+    public function test_nome_do_intermediario_emitente_e_aceito(): void
     {
-        $this->assertRejeita($this->dpsDoIntermediario([
+        // A E0295 do Anexo I manda omitir o nome, mas a SEFIN não a aplica: a produção restrita autorizou a NFS-e 304
+        // com o nome informado.
+        $this->assertAceita($this->dpsDoIntermediario([
             'intermediario' => $this->emitenteIntermediario(['razaoSocial' => 'Intermediário Ltda']),
-        ]), 'E0295');
+        ]));
     }
 
     public function test_intermediario_emitente_nao_informa_o_endereco(): void

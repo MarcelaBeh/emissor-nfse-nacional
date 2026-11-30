@@ -213,7 +213,7 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
             $this->addChild($node, 'IM', $pessoa->getInscricaoMunicipal(), false);
         }
 
-        // xNome é opcional (TCInfoPessoa/xNome, minOccurs=0): o emitente da DPS não o informa (RN E0225 e E0295).
+        // xNome é opcional (TCInfoPessoa/xNome, minOccurs=0): o emitente da DPS o omite (Anexo I, E0225 e E0295).
         $this->addChild($node, 'xNome', $pessoa->getRazaoSocial(), false);
 
         // <end> é opcional (TCInfoPessoa/end, minOccurs=0): omite quando não informado.

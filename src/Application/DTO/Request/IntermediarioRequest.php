@@ -7,8 +7,9 @@ namespace MarcelaBeh\EmissorNfseNacional\Application\DTO\Request;
 final readonly class IntermediarioRequest
 {
     /**
-     * Quando o intermediário é o emitente da DPS (`tpEmit` 3), ele é identificado só por CNPJ ou CPF e o
-     * nome (`razaoSocial` nulo) e o endereço não são enviados (RN E0295 e E0291).
+     * Quando o intermediário é o emitente da DPS (`tpEmit` 3), ele é identificado só por CNPJ ou CPF, sem endereço
+     * (RN E0291) e, conforme o Anexo I (E0295), sem nome: deixe `razaoSocial` nulo. A SEFIN aceita o nome, mas a lib não o
+     * exige.
      */
     public function __construct(
         public ?string $documento,

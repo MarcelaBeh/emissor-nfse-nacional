@@ -42,6 +42,7 @@ use MarcelaBeh\EmissorNfseNacional\Infrastructure\Http\ApiConnector;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Http\Client\CurlHttpClient;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Http\RequestBuilder;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Repository\FileCstClassTribRepository;
+use MarcelaBeh\EmissorNfseNacional\Infrastructure\Repository\FileIndicadorOperacaoRepository;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Security\CertificateManager;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Security\XmlSigner;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Xml\Builder\DpsXmlBuilder;
@@ -186,7 +187,7 @@ $ibscbsBensMoveis = new IbsCbsRequest(
     ],
 );
 
-// 3i. CST sem grupo de tributação (400, 410 ou 820): sem cIndOp e sem gIBSCBS (NT 009, item 2.16)
+// 3i. CST sem grupo de tributação (ind_gIBSCBS = 0, como 400, 410 ou 820): sem cIndOp e sem gIBSCBS (NT 009, item 2.16)
 $ibscbsIsento = new IbsCbsRequest(
     cst: '400',
     cClassTrib: '400001',
@@ -533,7 +534,7 @@ $service = new EmitirDpsService(
     xmlBuilder: new DpsXmlBuilder(),
     xmlSigner: $xmlSigner,
     xsdValidator: $xsdValidator,
-    validator: new DpsValidator($repo),
+    validator: new DpsValidator($repo, new FileIndicadorOperacaoRepository(__DIR__ . '/../storage/cIndOp.json')),
     requestBuilder: $requestBuilder,
     nfseXmlParser: new NfseXmlParser(),
     ibscbsResponseValidator: new IbscbsResponseValidator($repo),
