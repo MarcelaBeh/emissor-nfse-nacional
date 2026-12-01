@@ -194,7 +194,30 @@ final class IbscbsResponseValidatorTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
-    // --- E1569/E1570: vDifMun ---
+    // --- divergencias(): devolve a lista sem lançar ---
+
+    public function test_divergencias_devolve_a_lista_sem_lancar(): void
+    {
+        $divergencias = $this->validator->divergencias(['diferimento' => []], $this->makeNfse(pRedutor: '10.00', vDifCBS: '40.00'));
+
+        $this->assertCount(2, $divergencias);
+        $this->assertStringContainsString('E1522', $divergencias[0]);
+        $this->assertStringContainsString('E1570', $divergencias[1]);
+    }
+
+    public function test_divergencias_vazia_quando_a_nota_confere_com_a_dps(): void
+    {
+        $this->assertSame([], $this->validator->divergencias(['diferimento' => []], $this->makeNfse()));
+    }
+
+    public function test_divergencias_nao_acumula_resultados_entre_chamadas(): void
+    {
+        $this->validator->divergencias(['diferimento' => []], $this->makeNfse(pRedutor: '10.00'));
+
+        $this->assertSame([], $this->validator->divergencias(['diferimento' => []], $this->makeNfse()));
+    }
+
+    // --- E1569: vDifMun ---
 
     public function test_v_dif_mun_ausente_sem_p_dif_mun_passes(): void
     {
@@ -221,16 +244,17 @@ final class IbscbsResponseValidatorTest extends TestCase
         $this->validator->validate($ibsData, $nfse);
     }
 
-    public function test_v_dif_mun_ausente_com_p_dif_mun_throws(): void
+    public function test_v_dif_mun_ausente_com_p_dif_mun_nao_e_apontado(): void
     {
+        // O Anexo I não tem a regra "vDifMun deve ser informado" (a E1571 compara o valor com o da calculadora, e a E1570
+        // é a do vDifCBS). A lib não aplica regra que o anexo não traz.
         $ibsData = ['diferimento' => ['pDifMun' => 5.0]];
         $nfse = $this->makeNfse(vDifMun: null);
-        $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('E1570');
         $this->validator->validate($ibsData, $nfse);
+        $this->expectNotToPerformAssertions();
     }
 
-    // --- E1579/E1580: vDifCBS ---
+    // --- E1570/E1580: vDifCBS ---
 
     public function test_v_dif_cbs_ausente_sem_p_dif_cbs_passes(): void
     {
@@ -253,7 +277,7 @@ final class IbscbsResponseValidatorTest extends TestCase
         $ibsData = ['diferimento' => []];
         $nfse = $this->makeNfse(vDifCBS: '40.00');
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('E1579');
+        $this->expectExceptionMessage('E1570');
         $this->validator->validate($ibsData, $nfse);
     }
 
@@ -459,7 +483,7 @@ final class IbscbsResponseValidatorTest extends TestCase
         $this->expectExceptionMessage('E1575');
         $this->expectExceptionMessage('E1565');
         $this->expectExceptionMessage('E1569');
-        $this->expectExceptionMessage('E1579');
+        $this->expectExceptionMessage('E1570');
         $this->expectExceptionMessage('E1600');
         $this->validator->validate($ibsData, $nfse);
     }

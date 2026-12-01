@@ -7,8 +7,8 @@ namespace MarcelaBeh\EmissorNfseNacional\Application\DTO\Request;
 final readonly class TomadorRequest
 {
     /**
-     * Quando o tomador é o emitente da DPS (`tpEmit` 2), ele é identificado só por CNPJ ou CPF e o nome
-     * (`razaoSocial` nulo) e o endereço não são enviados (RN E0225 e E0236).
+     * Quando o tomador é o emitente da DPS (`tpEmit` 2), ele é identificado só por CNPJ ou CPF, sem endereço (RN E0236)
+     * e, conforme o Anexo I (E0225), sem nome: deixe `razaoSocial` nulo. A SEFIN aceita o nome, mas a lib não o exige.
      */
     public function __construct(
         public ?string $documento,

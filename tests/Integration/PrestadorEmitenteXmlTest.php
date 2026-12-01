@@ -66,7 +66,7 @@ final class PrestadorEmitenteXmlTest extends TestCase
         self::assertStringContainsString('<endExt><cPais>US</cPais><cEndPost>10118</cEndPost><xCidade>New York</xCidade><xEstProvReg>NY</xEstProvReg></endExt>', $prest);
         self::assertStringNotContainsString('<endNac>', $prest, 'tpEmit 2 e 3 não enviam endereço nacional do prestador (E0124)');
 
-        // O tomador emitente só leva a inscrição federal: sem xNome (E0225) e sem endereço (E0236).
+        // O tomador emitente só leva a inscrição federal: sem xNome (Anexo I, E0225) e sem endereço (E0236).
         self::assertSame(1, preg_match('#<toma>.*?</toma>#s', $xml, $toma));
         self::assertSame('<toma><CNPJ>33444555000181</CNPJ></toma>', $toma[0]);
 

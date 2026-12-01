@@ -15,7 +15,11 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Dps;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Endereco;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsAjusteBCLocImoveis;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsBemMovel;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsCobrancaCondominio;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsCondominio;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsDescontoCondominio;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsDest;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsDetCobrancaCondominio;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsDiferimento;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsEnderecoImovel;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsFornecedor;
@@ -37,6 +41,9 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Enum\MotivoEmissaoTI;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAjusteBC;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAjusteBCLocImoveis;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoAmbiente;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoCobrancaCondominio;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoDescontoCondominio;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoDetalheCobrancaCondominio;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEmitente;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEnteGovernamental;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoOperacao;
@@ -490,6 +497,7 @@ class EmitirDpsService
                 imovel: $imovel,
                 bensMoveis: $bensMoveis,
                 informarGrupoTributacao: $req->informarGIBSCBS,
+                condominios: $this->criarCondominios($req->condominios),
             );
         }
 
@@ -512,6 +520,41 @@ class EmitirDpsService
             ibscbs: $ibscbs,
             cMotivoEmisTI: $request->cMotivoEmisTI !== null ? MotivoEmissaoTI::from($request->cMotivoEmisTI) : null,
             finNFSe: FinalidadeNfse::from($request->finNFSe),
+        );
+    }
+
+    private function criarCondominios(?\MarcelaBeh\EmissorNfseNacional\Application\DTO\Request\IbsCbsCondominioRequest $req): ?IbsCbsCondominio
+    {
+        if ($req === null) {
+            return null;
+        }
+
+        return new IbsCbsCondominio(
+            dVencOrig: new \DateTimeImmutable($req->dVencOrig),
+            cobrancas: array_map(
+                fn ($c) => new IbsCbsCobrancaCondominio(
+                    tpCobranca: TipoCobrancaCondominio::from($c->tpCobranca),
+                    vCobranca: $c->vCobranca,
+                    xTpCobranca: $c->xTpCobranca,
+                    detalhes: array_map(
+                        fn ($d) => new IbsCbsDetCobrancaCondominio(
+                            tpDetCobranca: TipoDetalheCobrancaCondominio::from($d->tpDetCobranca),
+                            vDetCobranca: $d->vDetCobranca,
+                            xTpDetCobranca: $d->xTpDetCobranca,
+                        ),
+                        $c->detalhes,
+                    ),
+                ),
+                $req->cobrancas,
+            ),
+            descontos: array_map(
+                fn ($d) => new IbsCbsDescontoCondominio(
+                    tpDesconto: TipoDescontoCondominio::from($d->tpDesconto),
+                    vDesconto: $d->vDesconto,
+                    xTpDesconto: $d->xTpDesconto,
+                ),
+                $req->descontos,
+            ),
         );
     }
 
@@ -803,33 +846,21 @@ class EmitirDpsService
 
         $data = $response['data'];
         $xmlParsed = null;
+        $divergencias = [];
 
-        if (is_string($data) && !empty($data)) {
+        // A SEFIN já autorizou a NFS-e: nada do que se confere daqui em diante pode virar exceção, porque ela
+        // esconderia uma nota que existe (e levaria o chamador a reenviar a DPS). Os problemas vão para `divergencias`.
+        if (is_string($data) && $data !== '') {
             try {
                 $parsedList = $this->nfseXmlParser->parse($data);
-                if (!empty($parsedList)) {
-                    $xmlParsed = $parsedList[0];
-
-                    // Sem grupo de tributação IBS/CBS na DPS (ind_gIBSCBS = 0) não há valores de IBS/CBS
-                    // a conferir: as RNs vedam a maioria dos campos do grupo, então não se exige nem
-                    // se valida o grupo IBSCBS da resposta.
-                    if ($dps->getIbscbs() !== null && $dps->getIbscbs()->temGrupoTributacao()) {
-                        // A DPS enviou IBS/CBS: a resposta DEVE trazer o grupo IBSCBS. Ausência
-                        // (chave presente com valor null, ou ausente) é divergência, não silêncio.
-                        $respIbscbs = $xmlParsed['ibscbs'] ?? null;
-                        if (!is_array($respIbscbs)) {
-                            throw new ServiceException(
-                                'Resposta da SEFIN não contém o grupo IBSCBS apesar de a DPS tê-lo enviado'
-                            );
-                        }
-                        $this->ibscbsResponseValidator->validate(
-                            $this->buildIbsDataFromDps($dps),
-                            $respIbscbs,
-                        );
-                    }
-                }
             } catch (\Throwable $e) {
-                throw new ServiceException("Erro ao processar resposta: {$e->getMessage()}", 0, $e);
+                $parsedList = [];
+                $divergencias[] = "A resposta da SEFIN não pôde ser lida: {$e->getMessage()}";
+            }
+
+            if (!empty($parsedList)) {
+                $xmlParsed = $parsedList[0];
+                array_push($divergencias, ...$this->conferirIbscbsDaResposta($dps, $xmlParsed));
             }
         }
 
@@ -854,7 +885,36 @@ class EmitirDpsService
             dados: is_array($data) ? $data : null,
             xml: is_string($data) ? $data : null,
             alertas: $this->extrairAlertas($response['alertas'] ?? null),
+            divergencias: $divergencias,
         );
+    }
+
+    /**
+     * Confere o grupo IBSCBS da NFS-e autorizada com a DPS enviada. Sem grupo de tributação IBS/CBS na DPS
+     * (ind_gIBSCBS = 0) não há valores a conferir: as RNs vedam a maioria dos campos do grupo, então não se exige nem se
+     * valida o grupo IBSCBS da resposta. Com grupo de tributação, a resposta deve trazer o grupo IBSCBS, e a ausência é
+     * divergência, não silêncio.
+     *
+     * @param array<string, mixed> $xmlParsed
+     * @return list<string>
+     */
+    private function conferirIbscbsDaResposta(Dps $dps, array $xmlParsed): array
+    {
+        $ibscbs = $dps->getIbscbs();
+        if ($ibscbs === null || !$ibscbs->temGrupoTributacao()) {
+            return [];
+        }
+
+        $respIbscbs = $xmlParsed['ibscbs'] ?? null;
+        if (!is_array($respIbscbs)) {
+            return ['A resposta da SEFIN não contém o grupo IBSCBS apesar de a DPS tê-lo enviado'];
+        }
+
+        try {
+            return $this->ibscbsResponseValidator->divergencias($this->buildIbsDataFromDps($dps), $respIbscbs);
+        } catch (\Throwable $e) {
+            return ["A conferência do IBS/CBS da resposta da SEFIN falhou: {$e->getMessage()}"];
+        }
     }
 
     /**

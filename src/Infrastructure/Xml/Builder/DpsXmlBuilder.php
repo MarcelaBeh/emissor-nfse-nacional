@@ -7,6 +7,7 @@ namespace MarcelaBeh\EmissorNfseNacional\Infrastructure\Xml\Builder;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\DocAjusteBC;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Dps;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Endereco;
+use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsCondominio;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsDest;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsFornecedor;
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\IbsCbsImovel;
@@ -213,7 +214,7 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
             $this->addChild($node, 'IM', $pessoa->getInscricaoMunicipal(), false);
         }
 
-        // xNome é opcional (TCInfoPessoa/xNome, minOccurs=0): o emitente da DPS não o informa (RN E0225 e E0295).
+        // xNome é opcional (TCInfoPessoa/xNome, minOccurs=0): o emitente da DPS o omite (Anexo I, E0225 e E0295).
         $this->addChild($node, 'xNome', $pessoa->getRazaoSocial(), false);
 
         // <end> é opcional (TCInfoPessoa/end, minOccurs=0): omite quando não informado.
@@ -738,7 +739,44 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
             $this->addChild($bemNode, 'qtdNCMBemMovel', $bem->getQtdNCMBemMovel(), true);
         }
 
+        if ($ibscbs->getCondominios() !== null) {
+            $this->buildIbscbsCondominios($node, $ibscbs->getCondominios());
+        }
+
         $this->buildIbscbsValores($node, $ibscbs);
+    }
+
+    /** Grupo IBSCBS/condominios (TCRTCInfoCondominios): dVencOrig, gCobranca (1 a 20) e gDesconto (0 a 10). */
+    private function buildIbscbsCondominios(\DOMNode $parent, IbsCbsCondominio $condominio): void
+    {
+        $node = $this->dom->createElement('condominios');
+        $parent->appendChild($node);
+
+        $this->addChild($node, 'dVencOrig', $condominio->getDVencOrig()->format('Y-m-d'), true);
+
+        foreach ($condominio->getCobrancas() as $cobranca) {
+            $cobNode = $this->dom->createElement('gCobranca');
+            $node->appendChild($cobNode);
+            $this->addChild($cobNode, 'tpCobranca', $cobranca->getTpCobranca()->value, true);
+            $this->addChild($cobNode, 'xTpCobranca', $cobranca->getXTpCobranca(), false);
+            $this->addChild($cobNode, 'vCobranca', $cobranca->getVCobranca(), true);
+
+            foreach ($cobranca->getDetalhes() as $detalhe) {
+                $detNode = $this->dom->createElement('gDetCobranca');
+                $cobNode->appendChild($detNode);
+                $this->addChild($detNode, 'tpDetCobranca', $detalhe->getTpDetCobranca()->value, true);
+                $this->addChild($detNode, 'xTpDetCobranca', $detalhe->getXTpDetCobranca(), false);
+                $this->addChild($detNode, 'vDetCobranca', $detalhe->getVDetCobranca(), true);
+            }
+        }
+
+        foreach ($condominio->getDescontos() as $desconto) {
+            $descNode = $this->dom->createElement('gDesconto');
+            $node->appendChild($descNode);
+            $this->addChild($descNode, 'tpDesconto', $desconto->getTpDesconto()->value, true);
+            $this->addChild($descNode, 'vDesconto', $desconto->getVDesconto(), true);
+            $this->addChild($descNode, 'xTpDesconto', $desconto->getXTpDesconto(), true);
+        }
     }
 
     /**

@@ -49,6 +49,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           body_path: release_notes.txt
+          # Tags com hífen (v3.0.0-rc.1) são pré-lançamentos e não viram a "Latest release".
+          prerelease: ${{ contains(github.ref_name, '-') }}
           files: |
             composer.json
         env:

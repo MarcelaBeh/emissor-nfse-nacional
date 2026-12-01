@@ -9,6 +9,29 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [v3.0.0-rc.2] - 2026-12-01
+
+Segundo pré-lançamento da 3.0.0: traz a tabela de `cIndOp` e os condomínios (release 3 da NT 009 v1.01) e corrige regras do
+rc.1.
+
+### Adicionado
+- Tabela oficial de `cIndOp` (Anexo VII v1.03.00 da NT 009, `storage/cIndOp.json`) com o `IndicadorOperacaoRepository`. O
+  `DpsValidator` recusa o `cIndOp` que não consta da tabela ou que não vale em NFS-e, antes do envio.
+- Grupo `condominios` (NT 009 v1.01, item 2.15, subitem 99.05): `IbsCbsRequest::$condominios` com cobranças, detalhamentos e
+  descontos. O validador confere a estrutura e os domínios do XSD, a correlação entre `tpCobranca` e `tpDetCobranca`, as
+  descrições condicionais, `vServ` igual à soma dos `vCobranca` e `vDescIncond` e `vDescCond` iguais às somas dos descontos
+  de cada tipo, e exige o grupo `imovel`.
+
+### Alterado
+- Com a NFS-e já autorizada pela SEFIN, a conferência da resposta (IBS/CBS e leitura do XML) não lança mais exceção: as
+  diferenças vêm em `NfseResponse::$divergencias`, junto com a chave e o XML da nota. Antes, uma divergência, a falta do grupo
+  `IBSCBS` ou um XML ilegível lançava `ServiceException` e escondia uma NFS-e emitida. `IbscbsResponseValidator::divergencias()`
+  devolve a lista; `validate()` continua lançando.
+
+### Corrigido
+- Validação de resposta do IBS/CBS: o código de "vDifCBS não deve ser informado" é E1570 (era E1579) e saiu a checagem
+  "vDifMun deve ser informado", que o Anexo I não traz.
+
 ## [v3.0.0-rc.1] - 2026-11-30
 
 **Pré-lançamento da 3.0.0. BREAKING.** Adequação à NT 009 v1.01 (releases 1 e 2), esquemas de produção restrita de
@@ -453,7 +476,8 @@ Ajustes de leiaute confirmados pela **NT-007 SE/CGNFS-e v1.0**.
 - Facade `NfseNacionalFacade` para uso simplificado
 - PHPStan level 8 configurado (0 erros)
 
-[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.2...HEAD
+[v3.0.0-rc.2]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.1...v3.0.0-rc.2
 [v3.0.0-rc.1]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.4.0...v3.0.0-rc.1
 [v2.4.0]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.2...v2.4.0
 [v2.3.2]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.1...v2.3.2

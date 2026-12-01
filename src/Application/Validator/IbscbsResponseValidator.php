@@ -12,7 +12,7 @@ final class IbscbsResponseValidator
     /** Diferença máxima aceita entre valores recalculados localmente e os devolvidos pela SEFIN (centavos de arredondamento). */
     private const TOLERANCIA_ARREDONDAMENTO = 0.01;
 
-    /** @var array<int, string> */
+    /** @var list<string> */
     private array $errors = [];
 
     public function __construct(
@@ -21,10 +21,30 @@ final class IbscbsResponseValidator
     }
 
     /**
+     * Confere o grupo IBSCBS da NFS-e devolvida pela SEFIN com os dados da DPS enviada e lança
+     * ValidationException com todas as divergências. Para conferir uma emissão já autorizada, use divergencias(),
+     * que não lança.
+     *
      * @param array<string, mixed> $ibsData
      * @param array<string, mixed> $nfseIbscbs
      */
     public function validate(array $ibsData, array $nfseIbscbs): void
+    {
+        $divergencias = $this->divergencias($ibsData, $nfseIbscbs);
+
+        if ($divergencias !== []) {
+            throw new ValidationException(implode('; ', $divergencias));
+        }
+    }
+
+    /**
+     * Devolve as divergências entre o grupo IBSCBS da NFS-e e os dados da DPS enviada, vazia quando não há nenhuma.
+     *
+     * @param array<string, mixed> $ibsData
+     * @param array<string, mixed> $nfseIbscbs
+     * @return list<string>
+     */
+    public function divergencias(array $ibsData, array $nfseIbscbs): array
     {
         $this->errors = [];
 
@@ -36,9 +56,7 @@ final class IbscbsResponseValidator
         $this->validateVCalcAjusteBCIBSCBS($ibsData, $nfseIbscbs);
         $this->validateVCalcAjusteBCLocImoveis($ibsData, $nfseIbscbs);
 
-        if ($this->errors !== []) {
-            throw new ValidationException(implode('; ', $this->errors));
-        }
+        return $this->errors;
     }
 
     private function addError(string $error): void
@@ -164,8 +182,9 @@ final class IbscbsResponseValidator
 
     /**
      * E1565/E1566: vDifUF não/deve ser informado conforme pDifUF
-     * E1569/E1570: vDifMun não/deve ser informado conforme pDifMun
-     * E1579/E1580: vDifCBS não/deve ser informado conforme pDifCBS
+     * E1569: vDifMun não deve ser informado sem pDifMun (o Anexo I não tem a regra inversa para o IBS municipal; a E1571
+     *        compara o valor com o da calculadora)
+     * E1570/E1580: vDifCBS não/deve ser informado conforme pDifCBS
      *
      * @param array<string, mixed> $ibsData
      * @param array<string, mixed> $nfseIbscbs
@@ -206,11 +225,8 @@ final class IbscbsResponseValidator
         if (!$hasPDifMun && $hasVDifMun) {
             $this->addError('E1569: vDifMun não deve ser informado quando pDifMun não foi informado na DPS');
         }
-        if ($hasPDifMun && !$hasVDifMun) {
-            $this->addError('E1570: vDifMun deve ser informado quando pDifMun foi informado na DPS');
-        }
         if (!$hasPDifCBS && $hasVDifCBS) {
-            $this->addError('E1579: vDifCBS não deve ser informado quando pDifCBS não foi informado na DPS');
+            $this->addError('E1570: vDifCBS não deve ser informado quando pDifCBS não foi informado na DPS');
         }
         if ($hasPDifCBS && !$hasVDifCBS) {
             $this->addError('E1580: vDifCBS deve ser informado quando pDifCBS foi informado na DPS');

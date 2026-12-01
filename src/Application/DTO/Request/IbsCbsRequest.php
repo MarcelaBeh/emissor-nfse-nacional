@@ -28,6 +28,7 @@ final readonly class IbsCbsRequest
         public ?IbsCbsImovelRequest $imovel = null,
         public ?array $bensMoveis = null,
         public ?bool $informarGIBSCBS = null,
+        public ?IbsCbsCondominioRequest $condominios = null,
     ) {
     }
 }

@@ -12,6 +12,7 @@ use MarcelaBeh\EmissorNfseNacional\Application\Validator\DpsValidator;
 use MarcelaBeh\EmissorNfseNacional\Application\Validator\EventoValidator;
 use MarcelaBeh\EmissorNfseNacional\Application\Validator\IbscbsResponseValidator;
 use MarcelaBeh\EmissorNfseNacional\Domain\Contract\CstClassTribRepository;
+use MarcelaBeh\EmissorNfseNacional\Domain\Contract\IndicadorOperacaoRepository;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Config\ApiEndpoints;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Config\Configuration;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Http\ApiConnector;
@@ -19,6 +20,7 @@ use MarcelaBeh\EmissorNfseNacional\Infrastructure\Http\Client\CurlHttpClient;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Http\RequestBuilder;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Repository\CachedCstClassTribRepository;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Repository\FileCstClassTribRepository;
+use MarcelaBeh\EmissorNfseNacional\Infrastructure\Repository\FileIndicadorOperacaoRepository;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Security\CertificateManager;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Security\XmlSigner;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Xml\Builder\DpsXmlBuilder;
@@ -86,7 +88,7 @@ class ServiceFactory
             xmlBuilder: new DpsXmlBuilder(),
             xmlSigner: $this->xmlSigner,
             xsdValidator: $this->xsdValidator,
-            validator: new DpsValidator($this->createCstClassTribRepository()),
+            validator: new DpsValidator($this->createCstClassTribRepository(), $this->createIndicadorOperacaoRepository()),
             requestBuilder: $this->requestBuilder,
             nfseXmlParser: new NfseXmlParser(),
             ibscbsResponseValidator: new IbscbsResponseValidator(),
@@ -99,6 +101,15 @@ class ServiceFactory
      * Repositório da tabela oficial CST x cClassTrib (regras de negócio do IBS/CBS da reforma
      * tributária). Sem ele, validateIbsCbsCstClassTrib do DpsValidator fica inativo.
      */
+    /**
+     * Repositório da tabela oficial de indicadores da operação (cIndOp, Anexo VII da NT 009). Sem ele, o cIndOp
+     * só é conferido quanto ao formato.
+     */
+    private function createIndicadorOperacaoRepository(): IndicadorOperacaoRepository
+    {
+        return new FileIndicadorOperacaoRepository(__DIR__ . '/../../../storage/cIndOp.json');
+    }
+
     private function createCstClassTribRepository(): CstClassTribRepository
     {
         $tabela = __DIR__ . '/../../../storage/cClassTrib.json';
