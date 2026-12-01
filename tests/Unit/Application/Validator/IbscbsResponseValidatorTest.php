@@ -194,6 +194,29 @@ final class IbscbsResponseValidatorTest extends TestCase
         $this->expectNotToPerformAssertions();
     }
 
+    // --- divergencias(): devolve a lista sem lançar ---
+
+    public function test_divergencias_devolve_a_lista_sem_lancar(): void
+    {
+        $divergencias = $this->validator->divergencias(['diferimento' => []], $this->makeNfse(pRedutor: '10.00', vDifCBS: '40.00'));
+
+        $this->assertCount(2, $divergencias);
+        $this->assertStringContainsString('E1522', $divergencias[0]);
+        $this->assertStringContainsString('E1570', $divergencias[1]);
+    }
+
+    public function test_divergencias_vazia_quando_a_nota_confere_com_a_dps(): void
+    {
+        $this->assertSame([], $this->validator->divergencias(['diferimento' => []], $this->makeNfse()));
+    }
+
+    public function test_divergencias_nao_acumula_resultados_entre_chamadas(): void
+    {
+        $this->validator->divergencias(['diferimento' => []], $this->makeNfse(pRedutor: '10.00'));
+
+        $this->assertSame([], $this->validator->divergencias(['diferimento' => []], $this->makeNfse()));
+    }
+
     // --- E1569: vDifMun ---
 
     public function test_v_dif_mun_ausente_sem_p_dif_mun_passes(): void

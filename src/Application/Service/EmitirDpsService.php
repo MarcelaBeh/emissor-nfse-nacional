@@ -846,33 +846,21 @@ class EmitirDpsService
 
         $data = $response['data'];
         $xmlParsed = null;
+        $divergencias = [];
 
-        if (is_string($data) && !empty($data)) {
+        // A SEFIN já autorizou a NFS-e: nada do que se confere daqui em diante pode virar exceção, porque ela
+        // esconderia uma nota que existe (e levaria o chamador a reenviar a DPS). Os problemas vão para `divergencias`.
+        if (is_string($data) && $data !== '') {
             try {
                 $parsedList = $this->nfseXmlParser->parse($data);
-                if (!empty($parsedList)) {
-                    $xmlParsed = $parsedList[0];
-
-                    // Sem grupo de tributação IBS/CBS na DPS (ind_gIBSCBS = 0) não há valores de IBS/CBS
-                    // a conferir: as RNs vedam a maioria dos campos do grupo, então não se exige nem
-                    // se valida o grupo IBSCBS da resposta.
-                    if ($dps->getIbscbs() !== null && $dps->getIbscbs()->temGrupoTributacao()) {
-                        // A DPS enviou IBS/CBS: a resposta DEVE trazer o grupo IBSCBS. Ausência
-                        // (chave presente com valor null, ou ausente) é divergência, não silêncio.
-                        $respIbscbs = $xmlParsed['ibscbs'] ?? null;
-                        if (!is_array($respIbscbs)) {
-                            throw new ServiceException(
-                                'Resposta da SEFIN não contém o grupo IBSCBS apesar de a DPS tê-lo enviado'
-                            );
-                        }
-                        $this->ibscbsResponseValidator->validate(
-                            $this->buildIbsDataFromDps($dps),
-                            $respIbscbs,
-                        );
-                    }
-                }
             } catch (\Throwable $e) {
-                throw new ServiceException("Erro ao processar resposta: {$e->getMessage()}", 0, $e);
+                $parsedList = [];
+                $divergencias[] = "A resposta da SEFIN não pôde ser lida: {$e->getMessage()}";
+            }
+
+            if (!empty($parsedList)) {
+                $xmlParsed = $parsedList[0];
+                array_push($divergencias, ...$this->conferirIbscbsDaResposta($dps, $xmlParsed));
             }
         }
 
@@ -897,7 +885,36 @@ class EmitirDpsService
             dados: is_array($data) ? $data : null,
             xml: is_string($data) ? $data : null,
             alertas: $this->extrairAlertas($response['alertas'] ?? null),
+            divergencias: $divergencias,
         );
+    }
+
+    /**
+     * Confere o grupo IBSCBS da NFS-e autorizada com a DPS enviada. Sem grupo de tributação IBS/CBS na DPS
+     * (ind_gIBSCBS = 0) não há valores a conferir: as RNs vedam a maioria dos campos do grupo, então não se exige nem se
+     * valida o grupo IBSCBS da resposta. Com grupo de tributação, a resposta deve trazer o grupo IBSCBS, e a ausência é
+     * divergência, não silêncio.
+     *
+     * @param array<string, mixed> $xmlParsed
+     * @return list<string>
+     */
+    private function conferirIbscbsDaResposta(Dps $dps, array $xmlParsed): array
+    {
+        $ibscbs = $dps->getIbscbs();
+        if ($ibscbs === null || !$ibscbs->temGrupoTributacao()) {
+            return [];
+        }
+
+        $respIbscbs = $xmlParsed['ibscbs'] ?? null;
+        if (!is_array($respIbscbs)) {
+            return ['A resposta da SEFIN não contém o grupo IBSCBS apesar de a DPS tê-lo enviado'];
+        }
+
+        try {
+            return $this->ibscbsResponseValidator->divergencias($this->buildIbsDataFromDps($dps), $respIbscbs);
+        } catch (\Throwable $e) {
+            return ["A conferência do IBS/CBS da resposta da SEFIN falhou: {$e->getMessage()}"];
+        }
     }
 
     /**

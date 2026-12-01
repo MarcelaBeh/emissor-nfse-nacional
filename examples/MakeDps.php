@@ -639,6 +639,11 @@ try {
     echo 'Chave de Acesso: ' . ($response->chaveAcesso ?? '(não informada na resposta)') . PHP_EOL;
     echo 'Sucesso: ' . ($response->success ? 'Sim' : 'Não') . PHP_EOL;
 
+    // Com a NFS-e emitida, a conferência da resposta não lança exceção: as diferenças vêm em divergencias.
+    foreach ($response->divergencias as $divergencia) {
+        echo 'Divergência na resposta: ' . $divergencia . PHP_EOL;
+    }
+
     if ($response->xml !== null) {
         file_put_contents('nfse-retorno.xml', $response->xml);
         echo 'XML salvo em nfse-retorno.xml' . PHP_EOL;

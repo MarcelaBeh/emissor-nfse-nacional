@@ -17,6 +17,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   descrições condicionais, `vServ` igual à soma dos `vCobranca` e `vDescIncond` e `vDescCond` iguais às somas dos descontos
   de cada tipo, e exige o grupo `imovel`.
 
+### Alterado
+- Com a NFS-e já autorizada pela SEFIN, a conferência da resposta (IBS/CBS e leitura do XML) não lança mais exceção: as
+  diferenças vêm em `NfseResponse::$divergencias`, junto com a chave e o XML da nota. Antes, uma divergência, a falta do grupo
+  `IBSCBS` ou um XML ilegível lançava `ServiceException` e escondia uma NFS-e emitida. `IbscbsResponseValidator::divergencias()`
+  devolve a lista; `validate()` continua lançando.
+
 ### Corrigido
 - Validação de resposta do IBS/CBS: o código de "vDifCBS não deve ser informado" é E1570 (era E1579) e saiu a checagem
   "vDifMun deve ser informado", que o Anexo I não traz.

@@ -21,6 +21,9 @@ final readonly class NfseResponse
      *        avisos previstos no contrato da SEFIN para a NFS-e autorizada (`alertas[]` da resposta 201
      *        de `POST /nfse`). A nota foi emitida, mas o contribuinte deve avaliar o aviso. Vazia
      *        quando a SEFIN não envia nenhum.
+     * @param list<string> $divergencias diferenças que a biblioteca encontrou ao conferir a resposta da emissão com a DPS
+     *        enviada (IBS/CBS) ou problemas ao ler a resposta. A NFS-e **foi emitida**: elas nunca impedem
+     *        o retorno da chave e do XML, e servem para o contribuinte revisar a nota. Vazia quando a conferência não achou nada.
      */
     public function __construct(
         public bool $success,
@@ -31,6 +34,7 @@ final readonly class NfseResponse
         public ?string $xml = null,
         public array $erros = [],
         public array $alertas = [],
+        public array $divergencias = [],
     ) {
     }
 }

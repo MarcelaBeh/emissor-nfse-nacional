@@ -301,15 +301,61 @@ final class EmitirDpsServiceTest extends TestCase
         $this->assertSame(self::CHAVE_50, $response->chaveAcesso);
     }
 
-    public function test_executar_cst_com_tributacao_exige_grupo_ibscbs_na_resposta(): void
+    public function test_executar_cst_com_tributacao_sem_grupo_ibscbs_na_resposta_devolve_a_nota_com_divergencia(): void
     {
+        // A SEFIN já autorizou a NFS-e: a ausência do grupo IBSCBS na resposta é divergência, não exceção que esconda a nota.
         $request = $this->comIbscbs(new IbsCbsRequest(cst: '100', cClassTrib: '100123', cIndOp: '100001'));
         $this->prepararEmissao([['id' => 'NFS' . self::CHAVE_50, 'numero' => '7', 'ibscbs' => null]]);
 
-        $this->expectException(ServiceException::class);
-        $this->expectExceptionMessage('não contém o grupo IBSCBS');
+        $response = $this->service->executar($request);
 
-        $this->service->executar($request);
+        $this->assertTrue($response->success);
+        $this->assertSame(self::CHAVE_50, $response->chaveAcesso);
+        $this->assertSame('7', $response->numero);
+        $this->assertSame(['A resposta da SEFIN não contém o grupo IBSCBS apesar de a DPS tê-lo enviado'], $response->divergencias);
+    }
+
+    public function test_executar_divergencia_de_ibscbs_na_resposta_devolve_a_nota_com_a_divergencia(): void
+    {
+        // pRedutor sem tpEnteGov na DPS é a E1522: a nota continua emitida e a divergência vai para o retorno.
+        $request = $this->comIbscbs(new IbsCbsRequest(cst: '100', cClassTrib: '100123', cIndOp: '100001'));
+        $this->prepararEmissao([['id' => 'NFS' . self::CHAVE_50, 'numero' => '7', 'ibscbs' => ['pRedutor' => '10.00']]]);
+
+        $response = $this->service->executar($request);
+
+        $this->assertTrue($response->success);
+        $this->assertSame(self::CHAVE_50, $response->chaveAcesso);
+        $this->assertCount(1, $response->divergencias);
+        $this->assertStringContainsString('E1522', $response->divergencias[0]);
+    }
+
+    public function test_executar_resposta_ilegivel_devolve_o_xml_com_divergencia_e_sem_chave(): void
+    {
+        $request = $this->createValidDpsRequest();
+        $xmlAssinado = '<?xml version="1.0" encoding="UTF-8"?><DPS></DPS>';
+
+        $this->validator->expects($this->once())->method('validate');
+        $this->xmlBuilder->expects($this->once())->method('build')->willReturn('<DPS></DPS>');
+        $this->xsdValidator->expects($this->once())->method('validate');
+        $this->xmlSigner->expects($this->once())->method('sign')->willReturn($xmlAssinado);
+        $this->requestBuilder->expects($this->once())->method('buildDpsPayload')->willReturn(['xml' => $xmlAssinado]);
+        $this->apiConnector->expects($this->once())->method('post')->willReturn(['success' => true, 'data' => '<NFSe>truncado']);
+        $this->nfseXmlParser->expects($this->once())->method('parse')->willThrowException(new \RuntimeException('XML malformado'));
+
+        $response = $this->service->executar($request);
+
+        $this->assertTrue($response->success);
+        $this->assertNull($response->chaveAcesso);
+        $this->assertSame('<NFSe>truncado', $response->xml);
+        $this->assertSame(['A resposta da SEFIN não pôde ser lida: XML malformado'], $response->divergencias);
+    }
+
+    public function test_executar_sem_divergencias_devolve_lista_vazia(): void
+    {
+        $request = $this->comIbscbs(new IbsCbsRequest(cst: '400', cClassTrib: '400001'));
+        $this->prepararEmissao([['id' => 'NFS' . self::CHAVE_50, 'numero' => '7', 'ibscbs' => null]]);
+
+        $this->assertSame([], $this->service->executar($request)->divergencias);
     }
 
     private function comIbscbs(IbsCbsRequest $ibscbs): DpsRequest
