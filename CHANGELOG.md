@@ -9,6 +9,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [v3.0.0-rc.2] - 2026-12-01
+
+Segundo pré-lançamento da 3.0.0: traz a tabela de `cIndOp` e os condomínios (release 3 da NT 009 v1.01) e corrige regras do
+rc.1.
+
 ### Adicionado
 - Tabela oficial de `cIndOp` (Anexo VII v1.03.00 da NT 009, `storage/cIndOp.json`) com o `IndicadorOperacaoRepository`. O
   `DpsValidator` recusa o `cIndOp` que não consta da tabela ou que não vale em NFS-e, antes do envio.
@@ -471,7 +476,8 @@ Ajustes de leiaute confirmados pela **NT-007 SE/CGNFS-e v1.0**.
 - Facade `NfseNacionalFacade` para uso simplificado
 - PHPStan level 8 configurado (0 erros)
 
-[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.1...HEAD
+[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.2...HEAD
+[v3.0.0-rc.2]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.1...v3.0.0-rc.2
 [v3.0.0-rc.1]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.4.0...v3.0.0-rc.1
 [v2.4.0]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.2...v2.4.0
 [v2.3.2]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.1...v2.3.2
