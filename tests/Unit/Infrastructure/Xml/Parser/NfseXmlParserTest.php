@@ -219,6 +219,30 @@ final class NfseXmlParserTest extends TestCase
         $this->assertNull($this->parser->parse($semVersao)[0]['verCalcIBSCBS']);
     }
 
+    public function test_parse_emit_repres_e_ausente_quando_a_nfse_nao_foi_emitida_por_representante(): void
+    {
+        // NT 009 v1.02, item 2.18: grupo emitRepres gerado pela SEFIN só na emissão por representação.
+        $comRepresentante = <<<XML
+            <?xml version="1.0" encoding="UTF-8"?>
+            <NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+                <infNFSe Id="NFS35503082211444777000161123456789012345678901234567">
+                    <nNFSe>7</nNFSe>
+                    <emitRepres>
+                        <indRepres>3</indRepres>
+                        <CPF>12345678909</CPF>
+                    </emitRepres>
+                </infNFSe>
+            </NFSe>
+            XML;
+        $semRepresentante = preg_replace('#<emitRepres>.*</emitRepres>#s', '', $comRepresentante);
+
+        $this->assertSame(
+            ['indRepres' => '3', 'cnpj' => null, 'cpf' => '12345678909'],
+            $this->parser->parse($comRepresentante)[0]['emitRepres']
+        );
+        $this->assertNull($this->parser->parse((string) $semRepresentante)[0]['emitRepres']);
+    }
+
     public function test_parse_dps_ecoada_com_campos_novos_de_comext_ajuste_e_evento(): void
     {
         $xml = <<<XML

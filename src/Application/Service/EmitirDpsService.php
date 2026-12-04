@@ -871,7 +871,7 @@ class EmitirDpsService
         $numeroNfse = null;
         if (is_array($xmlParsed)) {
             // O atributo Id do infNFSe segue TSIdNFSe: "NFS" + 50 posições (53 no total), com
-            // a inscrição federal alfanumérica nas posições 10 a 23. Só extrai a chave quando o
+            // letras só na inscrição federal e no código aleatório (ChaveAcesso::FORMATO). Só extrai a chave quando o
             // formato confere; id malformado não vira chave inválida silenciosa.
             $chaveReal = ChaveAcesso::doIdNfse($xmlParsed['id'] ?? null);
             $numero = $xmlParsed['numero'] ?? null;

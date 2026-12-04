@@ -7,14 +7,20 @@ namespace MarcelaBeh\EmissorNfseNacional\Domain\ValueObject;
 use MarcelaBeh\EmissorNfseNacional\Domain\Exception\InvalidChaveAcessoException;
 
 /**
- * Chave de acesso da NFS-e (50 posições, sem o prefixo "NFS"), conforme o TSIdNFSe:
- * município (7) + ambiente gerador (1) + tipo de inscrição (1) + inscrição federal (14,
- * alfanumérica a partir da NT 009) + número, ano/mês, código numérico e DV (27).
+ * Chave de acesso da NFS-e (50 posições, sem o prefixo "NFS"), conforme o identificador da NFS-e:
+ * município (7) + ambiente gerador (1) + tipo de inscrição (1) + inscrição federal (14, alfanumérica)
+ * + número da NFS-e (13) + ano/mês (4) + série da DPS (5) + código aleatório (4, alfanumérico) + DV (1).
+ *
+ * A série da DPS e o código aleatório alfanumérico vêm da NT 009 v1.02 (item 2.17), que substituiu o código
+ * aleatório de 9 dígitos. A chave no formato anterior, só com dígitos nessas posições, continua aceita.
  */
 final readonly class ChaveAcesso
 {
-    /** Formato de uma chave normalizada: 9 dígitos, inscrição alfanumérica (14) e 27 dígitos. */
-    public const PADRAO = '/^[0-9]{9}[0-9A-Z]{14}[0-9]{27}$/';
+    /** Formato de uma chave normalizada: 9 dígitos, inscrição (14), 22 dígitos, código aleatório (4) e DV. */
+    public const PADRAO = '/^[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]$/';
+
+    /** Descrição do formato, para mensagens de validação. */
+    public const FORMATO = '50 posições, com letras A-Z somente na inscrição federal (posições 10 a 23) e no código aleatório (posições 46 a 49)';
 
     private string $chave;
 
@@ -56,7 +62,7 @@ final readonly class ChaveAcesso
         }
         if (preg_match(self::PADRAO, $chave) !== 1) {
             throw new InvalidChaveAcessoException(
-                'Chave de acesso inválida: apenas as posições 10 a 23 (inscrição federal) aceitam letras A-Z; as demais são dígitos'
+                'Chave de acesso inválida: deve ter ' . self::FORMATO . '; as demais posições são dígitos'
             );
         }
 

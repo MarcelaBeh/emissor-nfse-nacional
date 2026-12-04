@@ -1350,7 +1350,7 @@ class DpsValidator
             } elseif (mb_strlen($doc->chaveDFe, 'UTF-8') > 50) {
                 $errors[] = "{$pfx}: chaveDFe deve ter no máximo 50 caracteres (TSRTCChaveDFe)";
             } elseif ($doc->tipoChaveDFe === '1' && !preg_match(ChaveAcesso::PADRAO, $doc->chaveDFe)) {
-                $errors[] = "{$pfx}: E0460: chaveDFe de NFS-e deve ter 50 posições, com letras A-Z somente na inscrição federal";
+                $errors[] = "{$pfx}: E0460: chaveDFe de NFS-e deve ter " . ChaveAcesso::FORMATO;
             } elseif (in_array($doc->tipoChaveDFe, ['2', '3'], true) && !preg_match('/^[0-9]{6}[0-9A-Z]{14}[0-9]{24}$/', $doc->chaveDFe)) {
                 $errors[] = "{$pfx}: E0460: chaveDFe de NF-e/CT-e deve ter 44 posições, com letras A-Z somente na inscrição federal (TSChaveNFe)";
             }
@@ -2288,7 +2288,7 @@ class DpsValidator
             }
             foreach ($req->refNFSeList as $i => $chave) {
                 if (!preg_match(ChaveAcesso::PADRAO, $chave)) {
-                    $errors[] = "E0907: refNFSe #{$i} deve ter 50 posições, com letras A-Z somente na inscrição federal (TSChaveNFSe)";
+                    $errors[] = "E0907: refNFSe #{$i} deve ter " . ChaveAcesso::FORMATO . ' (TSChaveNFSe)';
                 }
             }
         }
@@ -2486,7 +2486,7 @@ class DpsValidator
         }
 
         if (!preg_match(ChaveAcesso::PADRAO, $s->chaveSubstituida)) {
-            $errors[] = 'chSubstda deve ter 50 dígitos numéricos (TSChaveNFSe)';
+            $errors[] = 'chSubstda deve ter ' . ChaveAcesso::FORMATO . ' (TSChaveNFSe)';
         } else {
             $this->validateChaveSubstituidaDoMesmoEmitente($request, $s->chaveSubstituida, $errors);
         }

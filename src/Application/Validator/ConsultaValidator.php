@@ -17,7 +17,7 @@ class ConsultaValidator
         }
 
         if (!preg_match(ChaveAcesso::PADRAO, $request->chave)) {
-            throw new ValidationException('Chave de acesso deve ter 50 posições, com letras A-Z somente na inscrição federal (posições 10 a 23)');
+            throw new ValidationException('Chave de acesso deve ter ' . ChaveAcesso::FORMATO);
         }
     }
 }

@@ -9,6 +9,19 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [v3.0.0-rc.3] - 2026-12-04
+
+Terceiro pré-lançamento da 3.0.0: adequação aos itens 2.17 e 2.18 da NT 009 v1.02.
+
+### Adicionado
+- Leitura do grupo `emitRepres` da NFS-e (NT 009 v1.02, item 2.18): o `NfseXmlParser` devolve `emitRepres` com `indRepres` e
+  o CNPJ ou o CPF do representante que emitiu em nome do contribuinte; `null` quando a nota não foi emitida por representação.
+
+### Alterado
+- Chave de acesso no formato da NT 009 v1.02 (item 2.17): série da DPS e código aleatório alfanumérico de 4 posições no
+  lugar do código de 9 dígitos. `ChaveAcesso` aceita letras nas posições 46 a 49, e a chave no formato anterior continua
+  válida. As mensagens de validação e a máscara de chaves nos logs seguem o formato novo.
+
 ## [v3.0.0-rc.2] - 2026-12-01
 
 Segundo pré-lançamento da 3.0.0: traz a tabela de `cIndOp` e os condomínios (release 3 da NT 009 v1.01) e corrige regras do
@@ -476,7 +489,8 @@ Ajustes de leiaute confirmados pela **NT-007 SE/CGNFS-e v1.0**.
 - Facade `NfseNacionalFacade` para uso simplificado
 - PHPStan level 8 configurado (0 erros)
 
-[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.2...HEAD
+[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.3...HEAD
+[v3.0.0-rc.3]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.2...v3.0.0-rc.3
 [v3.0.0-rc.2]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.1...v3.0.0-rc.2
 [v3.0.0-rc.1]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.4.0...v3.0.0-rc.1
 [v2.4.0]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.3.2...v2.4.0
