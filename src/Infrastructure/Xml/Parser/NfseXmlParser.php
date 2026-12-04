@@ -76,6 +76,9 @@ class NfseXmlParser
             // Emitente
             'emit'    => $emitNode !== null ? $this->parseEmit($emitNode) : null,
 
+            // Representante que emitiu em nome do emitente (gerado pela SEFIN; NT 009 v1.02, item 2.18)
+            'emitRepres' => $this->parseEmitRepres($this->getDirectChild($infNfse, 'emitRepres')),
+
             // Valores da NFS-e (TCValoresNFSe - filho direto, não o valores do DPS)
             'valores' => $valoresNode !== null ? $this->parseValoresNfse($valoresNode) : null,
 
@@ -101,6 +104,25 @@ class NfseXmlParser
     {
         $child = $this->getDirectChild($parent, $localName);
         return $child !== null ? trim($child->textContent) : null;
+    }
+
+    /**
+     * Grupo emitRepres: indRepres (1 representante legal, 2 CNPJ raiz, 3 procurador) e o CNPJ ou o CPF do representante.
+     * Só existe quando a NFS-e foi emitida por representação; caso contrário, null.
+     *
+     * @return array{indRepres: string|null, cnpj: string|null, cpf: string|null}|null
+     */
+    private function parseEmitRepres(?\DOMElement $emitRepres): ?array
+    {
+        if ($emitRepres === null) {
+            return null;
+        }
+
+        return [
+            'indRepres' => $this->getDirectChildValue($emitRepres, 'indRepres'),
+            'cnpj'      => $this->getDirectChildValue($emitRepres, 'CNPJ'),
+            'cpf'       => $this->getDirectChildValue($emitRepres, 'CPF'),
+        ];
     }
 
     /**

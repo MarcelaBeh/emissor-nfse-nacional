@@ -71,11 +71,44 @@ final class ChaveAcessoTest extends TestCase
 
     public function test_letra_fora_da_inscricao_federal_lanca_excecao(): void
     {
-        // Letra na posição 1 (município): só as posições 10 a 23 aceitam letras.
+        // Letra na posição 1 (município): só a inscrição federal e o código aleatório aceitam letras.
         $this->expectException(InvalidChaveAcessoException::class);
-        $this->expectExceptionMessage('apenas as posições 10 a 23');
+        $this->expectExceptionMessage('somente na inscrição federal (posições 10 a 23) e no código aleatório (posições 46 a 49)');
 
         new ChaveAcesso('A' . substr(self::VALID_CHAVE, 1));
+    }
+
+    /**
+     * Chave da NT 009 v1.02 (item 2.17): município, ambiente, tipo de inscrição, inscrição, nNFSe (13), ano/mês (4),
+     * série da DPS (5), código aleatório alfanumérico (4) e DV.
+     */
+    private const CHAVE_V102 = '3550308' . '2' . '2' . '12ABC34501DE35' . '0000000000123' . '2612' . '00001' . 'A9Z3' . '7';
+
+    public function test_chave_com_serie_e_codigo_aleatorio_alfanumerico_e_aceita(): void
+    {
+        $this->assertSame(50, strlen(self::CHAVE_V102));
+        $this->assertSame(self::CHAVE_V102, (new ChaveAcesso(self::CHAVE_V102))->getChave());
+        $this->assertSame(self::CHAVE_V102, ChaveAcesso::doIdNfse('NFS' . self::CHAVE_V102));
+    }
+
+    public function test_chave_no_formato_anterior_continua_aceita(): void
+    {
+        // Antes da NT 009 v1.02 o código aleatório tinha 9 dígitos: a chave só com dígitos nessas posições continua válida.
+        $this->assertTrue(ChaveAcesso::isValida(self::VALID_CHAVE));
+    }
+
+    /** @return array<string, array{int}> */
+    public static function posicoesQueSoAceitamDigitos(): array
+    {
+        return ['nNFSe' => [24], 'ano e mês' => [37], 'série da DPS' => [41], 'série da DPS (fim)' => [45], 'DV' => [50]];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('posicoesQueSoAceitamDigitos')]
+    public function test_letra_fora_da_inscricao_e_do_codigo_aleatorio_e_recusada(int $posicao): void
+    {
+        $chave = substr_replace(self::CHAVE_V102, 'X', $posicao - 1, 1);
+
+        $this->assertFalse(ChaveAcesso::isValida($chave));
     }
 
     public function test_letra_depois_da_inscricao_federal_lanca_excecao(): void

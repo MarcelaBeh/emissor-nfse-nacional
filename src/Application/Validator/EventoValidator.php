@@ -22,7 +22,7 @@ class EventoValidator
         if (empty($request->chaveNfse)) {
             $errors[] = 'Chave da NFSe é obrigatória';
         } elseif (preg_match(ChaveAcesso::PADRAO, $request->chaveNfse) !== 1) {
-            $errors[] = 'Chave da NFSe deve ter 50 posições, com letras A-Z somente na inscrição federal (posições 10 a 23)';
+            $errors[] = 'Chave da NFSe deve ter ' . ChaveAcesso::FORMATO;
         }
 
         if (empty($request->tipoEvento)) {
