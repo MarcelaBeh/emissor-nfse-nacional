@@ -9,6 +9,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [v3.0.0] - 2026-12-07
+
+Versão estável da 3.0.0. **BREAKING.** Adequação às releases 1, 2 e 3 da NT 009 (v1.01 e itens 2.17 e 2.18 da v1.02), com os
+esquemas de produção restrita de 24/11/2026. Reúne os pré-lançamentos rc.1 a rc.3. O XML do leiaute novo não é compatível
+com o leiaute da NT 004 usado pela linha 2.x; para migrar, veja a seção Migração do rc.1.
+
 ## [v3.0.0-rc.3] - 2026-12-04
 
 Terceiro pré-lançamento da 3.0.0: adequação aos itens 2.17 e 2.18 da NT 009 v1.02.
@@ -489,7 +495,8 @@ Ajustes de leiaute confirmados pela **NT-007 SE/CGNFS-e v1.0**.
 - Facade `NfseNacionalFacade` para uso simplificado
 - PHPStan level 8 configurado (0 erros)
 
-[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.3...HEAD
+[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0...HEAD
+[v3.0.0]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.4.0...v3.0.0
 [v3.0.0-rc.3]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.2...v3.0.0-rc.3
 [v3.0.0-rc.2]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.1...v3.0.0-rc.2
 [v3.0.0-rc.1]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.4.0...v3.0.0-rc.1
