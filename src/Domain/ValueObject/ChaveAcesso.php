@@ -16,11 +16,15 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Exception\InvalidChaveAcessoException;
  */
 final readonly class ChaveAcesso
 {
-    /** Formato de uma chave normalizada: 9 dígitos, inscrição (14), 22 dígitos, código aleatório (4) e DV. */
-    public const PADRAO = '/^[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]$/';
+    /**
+     * Formato de uma chave normalizada: 9 dígitos, inscrição (14, letras maiúsculas como no CNPJ alfanumérico), 22
+     * dígitos, código aleatório (4) e DV. A NT só diz que o código aleatório é alfanumérico, sem definir maiúsculas ou
+     * minúsculas, então ele aceita as duas e é preservado como veio.
+     */
+    public const PADRAO = '/^[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Za-z]{4}[0-9]$/';
 
     /** Descrição do formato, para mensagens de validação. */
-    public const FORMATO = '50 posições, com letras A-Z somente na inscrição federal (posições 10 a 23) e no código aleatório (posições 46 a 49)';
+    public const FORMATO = '50 posições, com letras somente na inscrição federal (posições 10 a 23, A-Z) e no código aleatório (posições 46 a 49)';
 
     private string $chave;
 
@@ -32,7 +36,22 @@ final readonly class ChaveAcesso
     /** Indica se a string, ignorados espaços, está no formato de uma chave de acesso. */
     public static function isValida(string $chave): bool
     {
-        return preg_match(self::PADRAO, strtoupper(preg_replace('/\s+/', '', $chave) ?? '')) === 1;
+        return preg_match(self::PADRAO, self::normalizar($chave)) === 1;
+    }
+
+    /**
+     * Remove os espaços (forma impressa em blocos) e põe em maiúsculas só a inscrição federal (posições 10 a 23), que
+     * segue o formato do CNPJ alfanumérico. As demais posições, inclusive o código aleatório, ficam como vieram.
+     */
+    private static function normalizar(string $chave): string
+    {
+        $chave = preg_replace('/\s+/', '', $chave) ?? '';
+
+        if (strlen($chave) !== 50) {
+            return $chave;
+        }
+
+        return substr($chave, 0, 9) . strtoupper(substr($chave, 9, 14)) . substr($chave, 23);
     }
 
     /**
@@ -52,8 +71,8 @@ final readonly class ChaveAcesso
 
     private function validate(string $chave): string
     {
-        // Aceita a forma impressa em blocos (formatada()); remove só os espaços.
-        $chave = strtoupper(preg_replace('/\s+/', '', $chave) ?? '');
+        // Aceita a forma impressa em blocos (formatada()).
+        $chave = self::normalizar($chave);
 
         if (strlen($chave) !== 50) {
             throw new InvalidChaveAcessoException(

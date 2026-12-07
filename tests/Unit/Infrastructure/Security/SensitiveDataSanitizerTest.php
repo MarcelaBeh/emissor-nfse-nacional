@@ -139,6 +139,14 @@ final class SensitiveDataSanitizerTest extends TestCase
         $this->assertStringNotContainsString('A9Z3', $result);
     }
 
+    public function test_sanitiza_chave_de_acesso_com_codigo_aleatorio_em_minusculas(): void
+    {
+        $chave = '3550308' . '2' . '2' . '11444777000161' . '0000000000123' . '2612' . '00001' . 'a9z3' . '7';
+        $result = $this->sanitizer->sanitize("chave: {$chave}");
+
+        $this->assertStringNotContainsString($chave, $result);
+    }
+
     public function test_nao_mascara_palavras_maiusculas_comuns(): void
     {
         // Sem dígitos nem 14 posições exatas, texto técnico em maiúsculas não deve ser tratado como CNPJ.

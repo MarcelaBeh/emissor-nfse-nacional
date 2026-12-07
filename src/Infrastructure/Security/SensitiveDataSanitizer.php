@@ -25,7 +25,7 @@ final class SensitiveDataSanitizer
         '/\b[0-9A-Z]{2}\.[0-9A-Z]{3}\.[0-9A-Z]{3}\/[0-9A-Z]{4}-\d{2}\b/' => '**.***.***/****-**',
         // Chave de acesso NFS-e (50 posições; a inscrição federal, nas posições 10 a 23, e o código aleatório, nas
         // posições 46 a 49, podem ter letras)
-        '/(?<![0-9A-Za-z])\d{9}[0-9A-Z]{14}\d{22}[0-9A-Z]{4}\d(?![0-9A-Za-z])/' => '**************************************************',
+        '/(?<![0-9A-Za-z])\d{9}[0-9A-Z]{14}\d{22}[0-9A-Za-z]{4}\d(?![0-9A-Za-z])/' => '**************************************************',
         // E-mail
         '/\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b/' => '***@***',
     ];
