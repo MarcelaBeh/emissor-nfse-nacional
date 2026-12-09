@@ -9,6 +9,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [v3.0.2] - 2026-12-09
+
+Mesmo código da tag `v3.0.1` do GitHub. No Packagist, a v3.0.1 ficou registrada com o código da 3.0.0, porque a tag foi
+recriada depois da publicação, e não pode ser corrigida. Use a 3.0.2.
+
 ## [v3.0.1] - 2026-12-09
 
 A 3.0.0 enviava o layout novo ao endpoint de produção que continua só com o layout da NT 004 (rejeição E1235) e com
@@ -514,7 +519,8 @@ Ajustes de leiaute confirmados pela **NT-007 SE/CGNFS-e v1.0**.
 - Facade `NfseNacionalFacade` para uso simplificado
 - PHPStan level 8 configurado (0 erros)
 
-[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.1...HEAD
+[Unreleased]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.2...HEAD
+[v3.0.2]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.1...v3.0.2
 [v3.0.1]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0...v3.0.1
 [v3.0.0]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v2.4.0...v3.0.0
 [v3.0.0-rc.3]: https://github.com/marcelabeh/emissor-nfse-nacional/compare/v3.0.0-rc.2...v3.0.0-rc.3
