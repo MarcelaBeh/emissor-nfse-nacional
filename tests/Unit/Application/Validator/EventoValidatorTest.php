@@ -251,7 +251,7 @@ final class EventoValidatorTest extends TestCase
 
     public function test_id_ev_manif_rej_formato_invalido_throws(): void
     {
-        // idEvManifRej é TSIdNumEvento: [0-9]{59}.
+        // idEvManifRej é TSIdNumEvento: chave de acesso (50) + tipo do evento (6).
         $request = new EventoRequest(
             tipoEvento: '205208',
             chaveNfse: self::CHAVE_50,
@@ -265,9 +265,29 @@ final class EventoValidatorTest extends TestCase
         );
 
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage('idEvManifRej deve ter 59 dígitos numéricos (TSIdNumEvento)');
+        $this->expectExceptionMessage('idEvManifRej deve ser a chave de acesso seguida do tipo do evento (6 dígitos) (TSIdNumEvento)');
 
         $this->validator->validate($request);
+    }
+
+    public function test_id_ev_manif_rej_no_formato_do_xsd_e_aceito(): void
+    {
+        // Chave com inscrição e código aleatório alfanuméricos + tipo do evento de rejeição (6 dígitos): 56 posições.
+        $chave = '3550308' . '2' . '2' . '12ABC34501DE35' . '0000000000123' . '2612' . '00001' . 'A9Z3' . '7';
+        $request = new EventoRequest(
+            tipoEvento: '205208',
+            chaveNfse: self::CHAVE_50,
+            dataEvento: '2026-05-15',
+            versaoAplicacao: '1.0.0',
+            tipoAmbiente: 2,
+            cpfAutor: '52998224725',
+            cpfAgTrib: '52998224725',
+            descricaoMotivo: 'Anulacao de rejeicao indevida',
+            idEvManifRej: $chave . '203206',
+        );
+
+        $this->validator->validate($request);
+        $this->addToAssertionCount(1);
     }
 
     public function test_bloqueio_oficio_cod_evento_invalido_throws(): void

@@ -14,6 +14,9 @@ use MarcelaBeh\EmissorNfseNacional\Domain\ValueObject\Cnpj;
 
 class EventoValidator
 {
+    /** TSIdNumEvento do XSD v1.02: chave de acesso (50) seguida do tipo do evento (6). */
+    private const PADRAO_ID_NUM_EVENTO = '/^[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]{7}$/';
+
     public function validate(EventoRequest $request): void
     {
         $errors = [];
@@ -105,12 +108,12 @@ class EventoValidator
             $errors[] = 'Número do processo administrativo (nProcAdm) deve ter 1 a 30 dígitos numéricos (TSNumProcAdmAnaliseFiscalCanc)';
         }
 
-        if (!empty($request->idEvManifRej) && preg_match('/^[0-9]{59}$/', $request->idEvManifRej) !== 1) {
-            $errors[] = 'idEvManifRej deve ter 59 dígitos numéricos (TSIdNumEvento)';
+        if (!empty($request->idEvManifRej) && preg_match(self::PADRAO_ID_NUM_EVENTO, $request->idEvManifRej) !== 1) {
+            $errors[] = 'idEvManifRej deve ser a chave de acesso seguida do tipo do evento (6 dígitos) (TSIdNumEvento)';
         }
 
-        if (!empty($request->idBloqOfic) && preg_match('/^[0-9]{59}$/', $request->idBloqOfic) !== 1) {
-            $errors[] = 'idBloqOfic deve ter 59 dígitos numéricos (TSIdNumEvento)';
+        if (!empty($request->idBloqOfic) && preg_match(self::PADRAO_ID_NUM_EVENTO, $request->idBloqOfic) !== 1) {
+            $errors[] = 'idBloqOfic deve ser a chave de acesso seguida do tipo do evento (6 dígitos) (TSIdNumEvento)';
         }
 
         if (!empty($request->codEventoBloqueio)

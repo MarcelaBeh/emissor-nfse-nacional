@@ -13,15 +13,10 @@ class XsdValidator implements XsdValidatorInterface
     private string $schemasDir;
 
     private const SCHEMAS = [
-        VersaoSchema::V1_01->value => [
-            'DPS'          => 'DPS_v1.01.xsd',
-            'NFSe'         => 'NFSe_v1.01.xsd',
-            'pedRegEvento' => 'pedRegEvento_v1.01.xsd',
-        ],
-        VersaoSchema::V1_00->value => [
-            'DPS'          => 'DPS_v1.00.xsd',
-            'NFSe'         => 'NFSe_v1.00.xsd',
-            'pedRegEvento' => 'pedRegEvento_v1.00.xsd',
+        VersaoSchema::V1_02->value => [
+            'DPS'          => 'DPS_v1.02.xsd',
+            'NFSe'         => 'NFSe_v1.02.xsd',
+            'pedRegEvento' => 'pedRegEvento_v1.02.xsd',
         ],
     ];
 
@@ -31,7 +26,7 @@ class XsdValidator implements XsdValidatorInterface
             ?? __DIR__ . '/../../../../storage/schemes/';
     }
 
-    public function validate(string $xml, string $tipo, VersaoSchema $versao = VersaoSchema::V1_01): void
+    public function validate(string $xml, string $tipo, VersaoSchema $versao = VersaoSchema::V1_02): void
     {
         $schemas = self::SCHEMAS[$versao->value];
 

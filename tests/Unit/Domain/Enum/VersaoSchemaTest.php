@@ -9,13 +9,9 @@ use PHPUnit\Framework\TestCase;
 
 final class VersaoSchemaTest extends TestCase
 {
-    public function test_v1_00(): void
+    public function test_so_a_versao_1_02_do_xsd(): void
     {
-        $this->assertSame('1.00', VersaoSchema::V1_00->value);
-    }
-
-    public function test_v1_01(): void
-    {
-        $this->assertSame('1.01', VersaoSchema::V1_01->value);
+        // TVerNFSe do XSD v1.02 só admite 1.02.
+        $this->assertSame(['1.02'], VersaoSchema::valores());
     }
 }

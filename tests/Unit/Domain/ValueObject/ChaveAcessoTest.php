@@ -69,29 +69,28 @@ final class ChaveAcessoTest extends TestCase
         $this->assertSame($valor, (new ChaveAcesso(strtolower($valor)))->getChave());
     }
 
-    public function test_codigo_aleatorio_com_minusculas_e_aceito_e_preservado(): void
+    public function test_codigo_aleatorio_em_minusculas_e_posto_em_maiusculas(): void
     {
-        // A NT 009 v1.02 diz só "alfanumérico": o código aleatório não é convertido para maiúsculas.
-        $chave = '3550308' . '2' . '2' . '12ABC34501DE35' . '0000000000123' . '2612' . '00001' . 'a9Z3' . '7';
-
-        $this->assertSame($chave, (new ChaveAcesso($chave))->getChave());
-        $this->assertTrue(ChaveAcesso::isValida($chave));
-        $this->assertSame($chave, ChaveAcesso::doIdNfse('NFS' . $chave));
-    }
-
-    public function test_so_a_inscricao_federal_e_posta_em_maiusculas(): void
-    {
+        // TSChaveNFSe (XSD v1.02) só admite A-Z na inscrição federal e no código aleatório.
         $informada = '3550308' . '2' . '2' . '12abc34501de35' . '0000000000123' . '2612' . '00001' . 'a9z3' . '7';
-        $esperada = '3550308' . '2' . '2' . '12ABC34501DE35' . '0000000000123' . '2612' . '00001' . 'a9z3' . '7';
+        $esperada = '3550308' . '2' . '2' . '12ABC34501DE35' . '0000000000123' . '2612' . '00001' . 'A9Z3' . '7';
 
         $this->assertSame($esperada, (new ChaveAcesso($informada))->getChave());
+        $this->assertTrue(ChaveAcesso::isValida($informada));
+    }
+
+    public function test_id_da_nfse_com_minusculas_nao_segue_o_xsd(): void
+    {
+        $chave = '3550308' . '2' . '2' . '12ABC34501DE35' . '0000000000123' . '2612' . '00001' . 'a9Z3' . '7';
+
+        $this->assertNull(ChaveAcesso::doIdNfse('NFS' . $chave));
     }
 
     public function test_letra_fora_da_inscricao_federal_lanca_excecao(): void
     {
         // Letra na posição 1 (município): só a inscrição federal e o código aleatório aceitam letras.
         $this->expectException(InvalidChaveAcessoException::class);
-        $this->expectExceptionMessage('somente na inscrição federal (posições 10 a 23, A-Z) e no código aleatório (posições 46 a 49)');
+        $this->expectExceptionMessage('com letras (A-Z) somente na inscrição federal (posições 10 a 23) e no código aleatório (posições 46 a 49)');
 
         new ChaveAcesso('A' . substr(self::VALID_CHAVE, 1));
     }

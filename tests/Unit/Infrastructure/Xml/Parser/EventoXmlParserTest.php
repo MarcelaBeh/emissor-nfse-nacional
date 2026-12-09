@@ -21,11 +21,11 @@ final class EventoXmlParserTest extends TestCase
 
     public function test_o_xml_de_teste_valida_contra_o_xsd_do_evento_processado(): void
     {
-        // Garante que o modelo lido pelo parser e o XML dos testes seguem o evento_v1.01.xsd oficial.
+        // Garante que o modelo lido pelo parser e o XML dos testes seguem o evento_v1.02.xsd oficial.
         $dom = new \DOMDocument();
         $dom->loadXML(EventoProcessadoXml::build());
         libxml_use_internal_errors(true);
-        $valido = $dom->schemaValidate(__DIR__ . '/../../../../../storage/schemes/evento_v1.01.xsd');
+        $valido = $dom->schemaValidate(__DIR__ . '/../../../../../storage/schemes/evento_v1.02.xsd');
         $erros = array_map(static fn (\LibXMLError $e): string => trim($e->message), libxml_get_errors());
         libxml_clear_errors();
         libxml_use_internal_errors(false);
@@ -40,7 +40,7 @@ final class EventoXmlParserTest extends TestCase
         $evento = $this->parser->parse($xml);
 
         $this->assertSame('EVT' . EventoProcessadoXml::CHAVE . '101101001', $evento->id);
-        $this->assertSame('1.01', $evento->versao);
+        $this->assertSame('1.02', $evento->versao);
         $this->assertSame('SefinNacional_1.6.0', $evento->verAplic);
         $this->assertSame(2, $evento->ambGer);
         $this->assertSame('1', $evento->nSeqEvento);

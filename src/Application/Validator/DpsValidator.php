@@ -1982,8 +1982,8 @@ class DpsValidator
         if (!$ehLocacao) {
             $errors[] = "{$pfx}: E0939: gAjusteBCLocImoveis só pode ser informado para o subitem 99.03 do código de tributação nacional";
         }
-        if (count($u->ajustes) > 1000) {
-            $errors[] = "{$pfx}: gAjusteBCLocImoveis deve conter no máximo 1000 ocorrências (maxOccurs=1000)";
+        if (count($u->ajustes) > 10) {
+            $errors[] = "{$pfx}: gAjusteBCLocImoveis deve conter no máximo 10 ocorrências (maxOccurs=10)";
         }
 
         $vTotOper = $request->ibscbs?->imovel?->locacao?->vTotOper;

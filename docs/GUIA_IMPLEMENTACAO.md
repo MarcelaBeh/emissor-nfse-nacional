@@ -528,7 +528,7 @@ class Configuration implements Contract\ConfigInterface
         // URLs padrão da SEFIN Nacional
         $this->urls = [
             'sefin_homologacao' => 'https://sefin.producaorestrita.nfse.gov.br/SefinNacional',
-            'sefin_producao' => 'https://sefin.nfse.gov.br/sefinnacional',
+            'sefin_producao' => 'https://sefin.nfse.gov.br/v2',
         ];
     }
 

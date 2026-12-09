@@ -6,6 +6,7 @@ namespace MarcelaBeh\EmissorNfseNacional\Infrastructure\Xml\Builder;
 
 use MarcelaBeh\EmissorNfseNacional\Domain\Entity\Evento;
 use MarcelaBeh\EmissorNfseNacional\Domain\Enum\TipoEvento;
+use MarcelaBeh\EmissorNfseNacional\Domain\Enum\VersaoSchema;
 use NFePHP\Common\DOMImproved as Dom;
 
 class EventoXmlBuilder implements Contract\XmlBuilderInterface
@@ -29,7 +30,7 @@ class EventoXmlBuilder implements Contract\XmlBuilderInterface
         $this->reset();
 
         $pedRegEvento = $this->dom->createElement('pedRegEvento');
-        $pedRegEvento->setAttribute('versao', '1.01');
+        $pedRegEvento->setAttribute('versao', VersaoSchema::V1_02->value);
         $pedRegEvento->setAttribute('xmlns', 'http://www.sped.fazenda.gov.br/nfse');
 
         $infPedReg = $this->dom->createElement('infPedReg');

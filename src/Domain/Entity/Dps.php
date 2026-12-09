@@ -31,7 +31,7 @@ class Dps
         private IndicadorDestinacao $indDest,
         private ?Tomador $tomador = null,
         private ?IbsCbsDest $dest = null,
-        private VersaoSchema $versao = VersaoSchema::V1_01,
+        private VersaoSchema $versao = VersaoSchema::V1_02,
         private ?Intermediario $intermediario = null,
         private ?Substituicao $substituicao = null,
         private ?IbsCbsInfo $ibscbs = null,

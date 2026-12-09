@@ -57,7 +57,9 @@ class Configuration implements Contract\ConfigInterface
     {
         $this->urls = [
             'sefin_homologacao' => 'https://sefin.producaorestrita.nfse.gov.br/SefinNacional',
-            'sefin_producao' => 'https://sefin.nfse.gov.br/sefinnacional',
+            // Endpoint v2 da produção, o único que recebe o leiaute 1.02 (NT 009). O anterior (/sefinnacional) segue
+            // só com o leiaute da NT 004.
+            'sefin_producao' => 'https://sefin.nfse.gov.br/v2',
         ];
     }
 

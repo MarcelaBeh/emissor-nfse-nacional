@@ -104,7 +104,7 @@ final class DpsTest extends TestCase
         $this->assertSame(123, $dps->getNumero());
         $this->assertSame('1.0.0', $dps->getVersaoAplicacao());
         $this->assertSame(TipoEmitente::PRESTADOR, $dps->getTipoEmitente());
-        $this->assertSame(VersaoSchema::V1_01, $dps->getVersao());
+        $this->assertSame(VersaoSchema::V1_02, $dps->getVersao());
         $this->assertNull($dps->getIntermediario());
         $this->assertNull($dps->getSubstituicao());
         $this->assertNull($dps->getIbsCbs());
