@@ -147,8 +147,8 @@ final class CondominiosXmlTest extends TestCase
             . '<gDetCobranca><tpDetCobranca>999</tpDetCobranca><xTpDetCobranca>Rateio extraordinário</xTpDetCobranca><vDetCobranca>80.00</vDetCobranca></gDetCobranca>'
             . '</gCobranca>'
             . '<gCobranca><tpCobranca>99</tpCobranca><xTpCobranca>Taxa de mudança</xTpCobranca><vCobranca>100.00</vCobranca></gCobranca>'
-            . '<gDesconto><tpDesconto>1</tpDesconto><vDesconto>10.00</vDesconto><xTpDesconto>Desconto por pontualidade</xTpDesconto></gDesconto>'
-            . '<gDesconto><tpDesconto>2</tpDesconto><vDesconto>5.00</vDesconto><xTpDesconto>Desconto por pagamento antecipado</xTpDesconto></gDesconto>'
+            . '<gDesconto><tpDesconto>1</tpDesconto><xTpDesconto>Desconto por pontualidade</xTpDesconto><vDesconto>10.00</vDesconto></gDesconto>'
+            . '<gDesconto><tpDesconto>2</tpDesconto><xTpDesconto>Desconto por pagamento antecipado</xTpDesconto><vDesconto>5.00</vDesconto></gDesconto>'
             . '</condominios>',
             $m[0]
         );

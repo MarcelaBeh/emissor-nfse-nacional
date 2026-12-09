@@ -10,5 +10,5 @@ use MarcelaBeh\EmissorNfseNacional\Infrastructure\Xml\Exception\XmlValidationExc
 interface XsdValidatorInterface
 {
     /** @throws XmlValidationException */
-    public function validate(string $xml, string $tipo, VersaoSchema $versao = VersaoSchema::V1_01): void;
+    public function validate(string $xml, string $tipo, VersaoSchema $versao = VersaoSchema::V1_02): void;
 }

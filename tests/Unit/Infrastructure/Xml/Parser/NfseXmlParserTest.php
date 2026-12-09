@@ -224,11 +224,11 @@ final class NfseXmlParserTest extends TestCase
         // NT 009 v1.02, item 2.18: grupo emitRepres gerado pela SEFIN só na emissão por representação.
         $comRepresentante = <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
-            <NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">
+            <NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">
                 <infNFSe Id="NFS35503082211444777000161123456789012345678901234567">
                     <nNFSe>7</nNFSe>
                     <emitRepres>
-                        <indRepres>3</indRepres>
+                        <indRepresentacao>3</indRepresentacao>
                         <CPF>12345678909</CPF>
                     </emitRepres>
                 </infNFSe>
@@ -237,7 +237,7 @@ final class NfseXmlParserTest extends TestCase
         $semRepresentante = preg_replace('#<emitRepres>.*</emitRepres>#s', '', $comRepresentante);
 
         $this->assertSame(
-            ['indRepres' => '3', 'cnpj' => null, 'cpf' => '12345678909'],
+            ['indRepresentacao' => '3', 'cnpj' => null, 'cpf' => '12345678909'],
             $this->parser->parse($comRepresentante)[0]['emitRepres']
         );
         $this->assertNull($this->parser->parse((string) $semRepresentante)[0]['emitRepres']);

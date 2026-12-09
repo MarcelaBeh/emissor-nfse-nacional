@@ -16,15 +16,11 @@ use MarcelaBeh\EmissorNfseNacional\Domain\Exception\InvalidChaveAcessoException;
  */
 final readonly class ChaveAcesso
 {
-    /**
-     * Formato de uma chave normalizada: 9 dígitos, inscrição (14, letras maiúsculas como no CNPJ alfanumérico), 22
-     * dígitos, código aleatório (4) e DV. A NT só diz que o código aleatório é alfanumérico, sem definir maiúsculas ou
-     * minúsculas, então ele aceita as duas e é preservado como veio.
-     */
-    public const PADRAO = '/^[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Za-z]{4}[0-9]$/';
+    /** Formato de uma chave normalizada, o mesmo de `TSChaveNFSe` no XSD v1.02. */
+    public const PADRAO = '/^[0-9]{9}[0-9A-Z]{14}[0-9]{22}[0-9A-Z]{4}[0-9]$/';
 
     /** Descrição do formato, para mensagens de validação. */
-    public const FORMATO = '50 posições, com letras somente na inscrição federal (posições 10 a 23, A-Z) e no código aleatório (posições 46 a 49)';
+    public const FORMATO = '50 posições, com letras (A-Z) somente na inscrição federal (posições 10 a 23) e no código aleatório (posições 46 a 49)';
 
     private string $chave;
 
@@ -40,18 +36,12 @@ final readonly class ChaveAcesso
     }
 
     /**
-     * Remove os espaços (forma impressa em blocos) e põe em maiúsculas só a inscrição federal (posições 10 a 23), que
-     * segue o formato do CNPJ alfanumérico. As demais posições, inclusive o código aleatório, ficam como vieram.
+     * Remove os espaços (forma impressa em blocos) e põe as letras em maiúsculas: o XSD só admite A-Z na inscrição
+     * federal e no código aleatório.
      */
     private static function normalizar(string $chave): string
     {
-        $chave = preg_replace('/\s+/', '', $chave) ?? '';
-
-        if (strlen($chave) !== 50) {
-            return $chave;
-        }
-
-        return substr($chave, 0, 9) . strtoupper(substr($chave, 9, 14)) . substr($chave, 23);
+        return strtoupper(preg_replace('/\s+/', '', $chave) ?? '');
     }
 
     /**

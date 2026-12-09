@@ -15,8 +15,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class CondominioEnumsConformidadeXsdTest extends TestCase
 {
-    private const XSD_SIMPLES = __DIR__ . '/../../../../storage/schemes/tiposSimples_v1.01.xsd';
-    private const XSD_COMPLEXOS = __DIR__ . '/../../../../storage/schemes/tiposComplexos_v1.01.xsd';
+    private const XSD_SIMPLES = __DIR__ . '/../../../../storage/schemes/tiposSimples_v1.02.xsd';
+    private const XSD_COMPLEXOS = __DIR__ . '/../../../../storage/schemes/tiposComplexos_v1.02.xsd';
 
     /** @return list<string> */
     private function enumeracoes(string $tipoSimples): array

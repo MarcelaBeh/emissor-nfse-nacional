@@ -51,7 +51,7 @@ final class ConfigurationTest extends TestCase
         $config = new Configuration(['tpAmb' => 2]);
 
         $this->assertSame('https://sefin.producaorestrita.nfse.gov.br/SefinNacional', $config->getUrl('sefin_homologacao'));
-        $this->assertSame('https://sefin.nfse.gov.br/sefinnacional', $config->getUrl('sefin_producao'));
+        $this->assertSame('https://sefin.nfse.gov.br/v2', $config->getUrl('sefin_producao'));
         $this->assertSame('nfse', $config->getOperation('emitir_nfse'));
         $this->assertSame('nfse/{chave}/eventos', $config->getOperation('cancelar_nfse'));
     }

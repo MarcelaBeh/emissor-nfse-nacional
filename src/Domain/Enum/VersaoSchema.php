@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace MarcelaBeh\EmissorNfseNacional\Domain\Enum;
 
+/**
+ * Versão do leiaute da DPS, da NFS-e e do pedido de evento (atributo `versao`, `TVerNFSe` do XSD).
+ *
+ * O pacote de esquemas v1.02 (NT 009 v1.02) só admite `1.02`.
+ */
 enum VersaoSchema: string
 {
-    case V1_00 = '1.00';
-    case V1_01 = '1.01';
+    case V1_02 = '1.02';
 
     public function descricao(): string
     {

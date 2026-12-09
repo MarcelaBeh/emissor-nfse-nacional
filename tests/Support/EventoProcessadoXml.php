@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace MarcelaBeh\EmissorNfseNacional\Tests\Support;
 
 /**
- * Monta o XML do evento processado (`evento_v1.01.xsd`) com a estrutura que a SEFIN devolve em produção restrita
+ * Monta o XML do evento processado (`evento_v1.02.xsd`) com a estrutura que a SEFIN devolve em produção restrita
  * (verificada em 23/11/2026), com CNPJ, chave e assinaturas fictícios: as assinaturas só têm o formato válido, e o
  * parser não as verifica. Passe `false` em uma opção para omitir o elemento.
  */
@@ -21,7 +21,7 @@ final class EventoProcessadoXml
         $op = static fn (string $nome, string|false $padrao): string|false => array_key_exists($nome, $o) ? $o[$nome] : $padrao;
         $el = static fn (string $tag, string|false $valor): string => $valor === false ? '' : "<{$tag}>{$valor}</{$tag}>";
 
-        $versao = $op('versao', '1.01');
+        $versao = $op('versao', '1.02');
         $versaoAttr = $versao === false ? '' : " versao=\"{$versao}\"";
         $autor = $o['autor'] ?? '<CNPJAutor>11444777000161</CNPJAutor>';
         $grupo = $o['grupo'] ?? '<e101101><xDesc>Cancelamento de NFS-e</xDesc><cMotivo>1</cMotivo><xMotivo>Erro na emissao da nota</xMotivo></e101101>';
@@ -34,7 +34,7 @@ final class EventoProcessadoXml
             . $el('nSeqEvento', $op('nSeqEvento', '1'))
             . $el('dhProc', $op('dhProc', '2026-11-23T17:13:38-03:00'))
             . $el('nDFSe', $op('nDFSe', '0'))
-            . '<pedRegEvento xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">'
+            . '<pedRegEvento xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">'
             . '<infPedReg Id="PRE' . self::CHAVE . '101101">'
             . '<tpAmb>2</tpAmb><verAplic>ERP_1.0</verAplic><dhEvento>2026-11-23T17:11:45-03:00</dhEvento>'
             . $autor

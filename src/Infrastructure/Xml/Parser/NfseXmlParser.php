@@ -107,10 +107,10 @@ class NfseXmlParser
     }
 
     /**
-     * Grupo emitRepres: indRepres (1 representante legal, 2 CNPJ raiz, 3 procurador) e o CNPJ ou o CPF do representante.
-     * Só existe quando a NFS-e foi emitida por representação; caso contrário, null.
+     * Grupo emitRepres (`TCEmitRepres`): indRepresentacao (1 representante legal, 2 CNPJ raiz, 3 procurador) e o CNPJ ou
+     * o CPF do representante. Só existe quando a NFS-e foi emitida por representação; caso contrário, null.
      *
-     * @return array{indRepres: string|null, cnpj: string|null, cpf: string|null}|null
+     * @return array{indRepresentacao: string|null, cnpj: string|null, cpf: string|null}|null
      */
     private function parseEmitRepres(?\DOMElement $emitRepres): ?array
     {
@@ -119,7 +119,7 @@ class NfseXmlParser
         }
 
         return [
-            'indRepres' => $this->getDirectChildValue($emitRepres, 'indRepres'),
+            'indRepresentacao' => $this->getDirectChildValue($emitRepres, 'indRepresentacao'),
             'cnpj'      => $this->getDirectChildValue($emitRepres, 'CNPJ'),
             'cpf'       => $this->getDirectChildValue($emitRepres, 'CPF'),
         ];

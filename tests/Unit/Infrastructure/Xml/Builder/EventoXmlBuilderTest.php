@@ -310,7 +310,7 @@ final class EventoXmlBuilderTest extends TestCase
         $xml = $this->builder->build($evento);
 
         $this->assertStringContainsString('<pedRegEvento', $xml);
-        $this->assertStringContainsString('versao="1.01"', $xml);
+        $this->assertStringContainsString('versao="1.02"', $xml);
         $this->assertStringContainsString('xmlns="http://www.sped.fazenda.gov.br/nfse"', $xml);
     }
 }

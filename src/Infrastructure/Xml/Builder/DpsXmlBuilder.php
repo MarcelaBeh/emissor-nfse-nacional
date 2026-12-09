@@ -774,8 +774,8 @@ class DpsXmlBuilder implements Contract\XmlBuilderInterface
             $descNode = $this->dom->createElement('gDesconto');
             $node->appendChild($descNode);
             $this->addChild($descNode, 'tpDesconto', $desconto->getTpDesconto()->value, true);
-            $this->addChild($descNode, 'vDesconto', $desconto->getVDesconto(), true);
             $this->addChild($descNode, 'xTpDesconto', $desconto->getXTpDesconto(), true);
+            $this->addChild($descNode, 'vDesconto', $desconto->getVDesconto(), true);
         }
     }
 

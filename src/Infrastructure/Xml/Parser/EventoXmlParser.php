@@ -10,7 +10,7 @@ use MarcelaBeh\EmissorNfseNacional\Domain\ValueObject\PedidoRegistroEvento;
 use MarcelaBeh\EmissorNfseNacional\Infrastructure\Xml\Exception\XmlException;
 
 /**
- * Lê o XML do evento processado (`evento_v1.01.xsd`, tipo `TCEvento`) que a SEFIN devolve ao registrar ou consultar um
+ * Lê o XML do evento processado (`evento_v1.02.xsd`, tipo `TCEvento`) que a SEFIN devolve ao registrar ou consultar um
  * evento. Só lê o que o XSD define como obrigatório, sem interpretar o conteúdo do grupo do evento, e não verifica as
  * assinaturas.
  */
